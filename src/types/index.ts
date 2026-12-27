@@ -157,6 +157,33 @@ export interface Feedback {
   status: 'pending' | 'approved' | 'rejected';
 }
 
+export interface AIChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  type: 'chat' | 'itinerary';
+  itinerary?: GeneratedItinerary;
+  suggestions?: string[];
+  powered_by?: 'gemini' | 'smart-engine';
+  timestamp: string;
+}
+
+export interface AIConversation {
+  _id?: string;
+  conversation_id: number;
+  user_id: number | string;
+  title: string;
+  pinned?: boolean;
+  language?: Language;
+  messages: AIChatMessage[];
+  last_message: string;
+  budget?: number;
+  travel_days?: number;
+  number_of_travelers?: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Favorite {
   _id?: string;
   favorite_id: number;

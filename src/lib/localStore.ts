@@ -1,10 +1,11 @@
 import fs from 'fs';
 import path from 'path';
-import { Feedback, AITrip } from '../types';
+import { Feedback, AITrip, AIConversation } from '../types';
 
 interface LocalStoreData {
   feedbacks?: Feedback[];
   aiTrips?: AITrip[];
+  aiConversations?: AIConversation[];
 }
 
 const STORE_DIR = path.join(process.cwd(), '.tripnest-data');

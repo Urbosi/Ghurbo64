@@ -6,13 +6,14 @@ import ReviewModel from '../models/Review';
 import FavoriteModel from '../models/Favorite';
 import TripModel from '../models/Trip';
 import AITripModel from '../models/AITrip';
+import AIConversationModel from '../models/AIConversation';
 import FeedbackModel from '../models/Feedback';
 import { readLocalStore, writeLocalStore } from './localStore';
 
 import { BANGLADESH_DISTRICTS } from '../data/bangladeshDistricts';
 import { INITIAL_DESTINATIONS } from '../data/destinationsData';
 import { INITIAL_USERS, INITIAL_REVIEWS, INITIAL_FAVORITES, INITIAL_TRIPS, INITIAL_FEEDBACKS } from '../data/mockData';
-import { District, Destination, User, Review, Favorite, Trip, AITrip, Feedback } from '../types';
+import { District, Destination, User, Review, Favorite, Trip, AITrip, AIConversation, AIChatMessage, Feedback } from '../types';
 
 // In-memory + local JSON fallback stores (allows the app to persist immediately even without MongoDB running)
 const _persisted = readLocalStore();
@@ -23,6 +24,7 @@ let memReviews: Review[] = [...INITIAL_REVIEWS];
 let memFavorites: Favorite[] = [...INITIAL_FAVORITES];
 let memTrips: Trip[] = [...INITIAL_TRIPS];
 let memAITrips: AITrip[] = Array.isArray(_persisted.aiTrips) ? _persisted.aiTrips : [];
+let memAIConversations: AIConversation[] = Array.isArray(_persisted.aiConversations) ? _persisted.aiConversations : [];
 let memFeedbacks: Feedback[] = Array.isArray(_persisted.feedbacks) && _persisted.feedbacks.length > 0
   ? _persisted.feedbacks
   : [...INITIAL_FEEDBACKS];
@@ -545,6 +547,181 @@ export async function clearAITrips(userId?: number | string): Promise<boolean> {
     ? memAITrips.filter(t => String(t.user_id) !== String(userId))
     : [];
   writeLocalStore({ aiTrips: memAITrips });
+  return true;
+}
+
+// =================== AI CHAT CONVERSATIONS ===================
+export async function getAIConversations(userId?: number | string): Promise<AIConversation[]> {
+  const { isConnected } = await connectToDatabase();
+  let list = memAIConversations;
+
+  if (isConnected) {
+    try {
+      const query = userId ? { user_id: userId } : {};
+      const docs = await AIConversationModel.find(query).lean();
+      if (docs.length > 0) list = docs as unknown as AIConversation[];
+    } catch {}
+  }
+
+  const filtered = userId
+    ? list.filter(c => String(c.user_id) === String(userId))
+    : list;
+
+  return [...filtered].sort((a, b) => {
+    if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+    const tA = new Date(a.updated_at || a.created_at).getTime() || 0;
+    const tB = new Date(b.updated_at || b.created_at).getTime() || 0;
+    return tB - tA;
+  });
+}
+
+export async function getAIConversationById(conversationId: number): Promise<AIConversation | null> {
+  const { isConnected } = await connectToDatabase();
+  if (isConnected) {
+    try {
+      const doc = await AIConversationModel.findOne({ conversation_id: conversationId }).lean();
+      if (doc) return doc as unknown as AIConversation;
+    } catch {}
+  }
+  return memAIConversations.find(c => c.conversation_id === conversationId) || null;
+}
+
+export async function saveAIConversationMessages(params: {
+  conversation_id?: number;
+  user_id: number | string;
+  title?: string;
+  language?: 'en' | 'bn';
+  newMessages: AIChatMessage[];
+  budget?: number;
+  travel_days?: number;
+  number_of_travelers?: number;
+}): Promise<AIConversation> {
+  const now = new Date().toISOString();
+  const lastAssistant = [...params.newMessages].reverse().find(m => m.role === 'assistant');
+  const lastPreview = (lastAssistant?.content || params.newMessages[params.newMessages.length - 1]?.content || '')
+    .replace(/\*\*/g, '')
+    .replace(/\n+/g, ' ')
+    .trim()
+    .slice(0, 90);
+
+  const { isConnected } = await connectToDatabase();
+
+  if (params.conversation_id) {
+    const existing = await getAIConversationById(params.conversation_id);
+    if (existing) {
+      const mergedMessages = [...(existing.messages || []), ...params.newMessages];
+      const updates: Partial<AIConversation> = {
+        messages: mergedMessages,
+        last_message: lastPreview,
+        updated_at: now
+      };
+      if (params.budget) updates.budget = params.budget;
+      if (params.travel_days) updates.travel_days = params.travel_days;
+      if (params.number_of_travelers) updates.number_of_travelers = params.number_of_travelers;
+
+      if (isConnected) {
+        try {
+          const doc = await AIConversationModel.findOneAndUpdate(
+            { conversation_id: params.conversation_id },
+            { $set: updates },
+            { new: true }
+          ).lean();
+          if (doc) return doc as unknown as AIConversation;
+        } catch {}
+      }
+
+      const idx = memAIConversations.findIndex(c => c.conversation_id === params.conversation_id);
+      if (idx >= 0) {
+        memAIConversations[idx] = { ...memAIConversations[idx], ...updates };
+        writeLocalStore({ aiConversations: memAIConversations });
+        return memAIConversations[idx];
+      }
+    }
+  }
+
+  const record: AIConversation = {
+    conversation_id: params.conversation_id || Date.now(),
+    user_id: params.user_id || 'guest',
+    title: params.title || 'New Chat',
+    pinned: false,
+    language: params.language || 'en',
+    messages: params.newMessages,
+    last_message: lastPreview,
+    budget: params.budget,
+    travel_days: params.travel_days,
+    number_of_travelers: params.number_of_travelers,
+    created_at: now,
+    updated_at: now
+  };
+
+  if (isConnected) {
+    try {
+      const doc = await AIConversationModel.create(record);
+      return doc.toObject() as AIConversation;
+    } catch {}
+  }
+
+  memAIConversations.unshift(record);
+  writeLocalStore({ aiConversations: memAIConversations });
+  return record;
+}
+
+export async function updateAIConversation(
+  conversationId: number,
+  updates: Partial<Pick<AIConversation, 'title' | 'pinned'>>
+): Promise<AIConversation | null> {
+  const { isConnected } = await connectToDatabase();
+  if (isConnected) {
+    try {
+      const doc = await AIConversationModel.findOneAndUpdate(
+        { conversation_id: conversationId },
+        { $set: { ...updates, updated_at: new Date().toISOString() } },
+        { new: true }
+      ).lean();
+      if (doc) return doc as unknown as AIConversation;
+    } catch {}
+  }
+
+  const idx = memAIConversations.findIndex(c => c.conversation_id === conversationId);
+  if (idx >= 0) {
+    memAIConversations[idx] = {
+      ...memAIConversations[idx],
+      ...updates,
+      updated_at: new Date().toISOString()
+    };
+    writeLocalStore({ aiConversations: memAIConversations });
+    return memAIConversations[idx];
+  }
+  return null;
+}
+
+export async function deleteAIConversation(conversationId: number): Promise<boolean> {
+  const { isConnected } = await connectToDatabase();
+  if (isConnected) {
+    try {
+      await AIConversationModel.deleteOne({ conversation_id: conversationId });
+    } catch {}
+  }
+  memAIConversations = memAIConversations.filter(c => c.conversation_id !== conversationId);
+  writeLocalStore({ aiConversations: memAIConversations });
+  return true;
+}
+
+export async function clearAIConversations(userId?: number | string): Promise<boolean> {
+  const { isConnected } = await connectToDatabase();
+  if (isConnected) {
+    try {
+      if (userId) {
+        await AIConversationModel.deleteMany({ user_id: userId });
+      } else {
+        await AIConversationModel.deleteMany({});
+      }
+    } catch {}
+  }
+  memAIConversations = userId
+    ? memAIConversations.filter(c => String(c.user_id) !== String(userId))
+    : [];
+  writeLocalStore({ aiConversations: memAIConversations });
   return true;
 }
 
