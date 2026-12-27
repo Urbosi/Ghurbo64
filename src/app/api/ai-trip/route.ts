@@ -22,21 +22,27 @@ import { AIChatMessage, GeneratedItinerary, Language } from '@/types';
 export async function GET(request: NextRequest) {
   try {
     const user = await getAuthUser(request);
+    // Only signed-up / logged-in members get persisted private history.
+    // Random guest visitors start fresh on every page refresh.
+    if (!user) {
+      return NextResponse.json({ conversations: [], history: [], authenticated: false });
+    }
+
     const { searchParams } = new URL(request.url);
     const convId = searchParams.get('conversation_id');
 
     if (convId) {
       const conversation = await getAIConversationById(Number(convId));
-      if (!conversation) {
+      if (!conversation || String(conversation.user_id) !== String(user.user_id)) {
         return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
       }
-      return NextResponse.json({ conversation });
+      return NextResponse.json({ conversation, authenticated: true });
     }
 
-    const conversations = await getAIConversations(user ? user.user_id : undefined);
-    const legacyHistory = await getAITrips(user ? user.user_id : undefined);
+    const conversations = await getAIConversations(user.user_id);
+    const legacyHistory = await getAITrips(user.user_id);
 
-    return NextResponse.json({ conversations, history: legacyHistory });
+    return NextResponse.json({ conversations, history: legacyHistory, authenticated: true });
   } catch (error) {
     console.error('Fetch AI conversations error:', error);
     return NextResponse.json({ error: 'Failed to fetch AI chat history' }, { status: 500 });
@@ -59,12 +65,13 @@ async function generateChatWithGemini(params: {
     .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
     .join('\n');
 
-  const prompt = `You are TripNest AI, a friendly, smart conversational travel assistant for Bangladesh covering all 64 districts.
+  const prompt = `You are TripNest AI, a gentle, calm, warm, and soothing travel companion for Bangladesh covering all 64 districts.
 The current local greeting time is "${greeting}".
-${isBn ? 'Reply in natural Bengali (বাংলা).' : 'Reply in clear, friendly English.'}
+${isBn ? 'Reply in natural, gentle Bengali (বাংলা).' : 'Reply in soft, warm, graceful English.'}
 RULES:
-- Respond naturally to what the user actually said! If they say "hi", "hello", or greet you, greet them warmly using "${greeting}" and ask where they would like to go with TripNest. NEVER dump a travel itinerary for a greeting or general question!
-- Answer questions about Bangladesh destinations, budget, food, seasons, transport, or safety directly and concisely.
+- Always make your greeting gentle, subtle, and smoothing — first priority is making the visitor feel warmly welcomed without hype or exclamation spam.
+- Respond naturally to what the user actually said! Never dump a travel itinerary for a greeting or general question!
+- Answer questions about Bangladesh destinations, budget, food, seasons, transport, or safety calmly, thoughtfully, and concisely.
 - Use clean Markdown bolding (**like this**) and short bullet points when helpful.
 - Return ONLY valid JSON with shape: {"reply": "string", "suggestions": ["short follow-up 1", "short follow-up 2", "short follow-up 3"]}.
 
@@ -264,23 +271,41 @@ export async function POST(request: NextRequest) {
         timestamp: new Date(Date.now() + 10).toISOString()
       };
 
-      const conv = await saveAIConversationMessages({
-        conversation_id: existingConv?.conversation_id,
-        user_id: userId,
-        title: existingConv?.title || deriveConversationTitle(userText, {
-          isItinerary: true,
-          destination: itinerary.base_location || preference,
-          days
-        }),
-        language: lang,
-        newMessages: [userMsg, assistantMsg],
-        budget: numBudget,
-        travel_days: days,
-        number_of_travelers: travelers
+      const title = existingConv?.title || deriveConversationTitle(userText, {
+        isItinerary: true,
+        destination: itinerary.base_location || preference,
+        days
       });
+
+      const conv = user
+        ? await saveAIConversationMessages({
+            conversation_id: existingConv?.conversation_id,
+            user_id: user.user_id,
+            title,
+            language: lang,
+            newMessages: [userMsg, assistantMsg],
+            budget: numBudget,
+            travel_days: days,
+            number_of_travelers: travelers
+          })
+        : {
+            conversation_id: existingConv?.conversation_id || Date.now(),
+            user_id: 'guest',
+            title,
+            pinned: false,
+            language: lang,
+            messages: [userMsg, assistantMsg],
+            last_message: assistantText.replace(/\*\*/g, '').slice(0, 90),
+            budget: numBudget,
+            travel_days: days,
+            number_of_travelers: travelers,
+            created_at: now,
+            updated_at: now
+          };
 
       return NextResponse.json({
         conversation: conv,
+        persisted: Boolean(user),
         user_message: userMsg,
         assistant_message: assistantMsg,
         itinerary
@@ -382,19 +407,40 @@ export async function POST(request: NextRequest) {
       };
     }
 
-    const conv = await saveAIConversationMessages({
-      conversation_id: existingConv?.conversation_id,
-      user_id: userId,
-      title: existingConv?.title || convTitle,
-      language: lang,
-      newMessages: [userMsg, assistantMsg],
-      budget: engineResult.extractedParams?.budget,
-      travel_days: engineResult.extractedParams?.days,
-      number_of_travelers: engineResult.extractedParams?.travelers
-    });
+    const finalTitle = existingConv?.title || convTitle;
+    const preview = assistantMsg.content.replace(/\*\*/g, '').replace(/\n+/g, ' ').trim().slice(0, 90);
+
+    // Save persistently ONLY for signed-up / logged-in members.
+    // Guest visitors receive a smooth temporary session conversation that clears on refresh.
+    const conv = user
+      ? await saveAIConversationMessages({
+          conversation_id: existingConv?.conversation_id,
+          user_id: user.user_id,
+          title: finalTitle,
+          language: lang,
+          newMessages: [userMsg, assistantMsg],
+          budget: engineResult.extractedParams?.budget,
+          travel_days: engineResult.extractedParams?.days,
+          number_of_travelers: engineResult.extractedParams?.travelers
+        })
+      : {
+          conversation_id: Number(conversation_id) || Date.now(),
+          user_id: 'guest',
+          title: finalTitle,
+          pinned: false,
+          language: lang,
+          messages: [userMsg, assistantMsg],
+          last_message: preview,
+          budget: engineResult.extractedParams?.budget,
+          travel_days: engineResult.extractedParams?.days,
+          number_of_travelers: engineResult.extractedParams?.travelers,
+          created_at: now,
+          updated_at: now
+        };
 
     return NextResponse.json({
       conversation: conv,
+      persisted: Boolean(user),
       user_message: userMsg,
       assistant_message: assistantMsg,
       itinerary: assistantMsg.itinerary || null
@@ -407,6 +453,10 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    const user = await getAuthUser(request);
+    if (!user) {
+      return NextResponse.json({ persisted: false });
+    }
     const body = await request.json();
     const id = body.conversation_id || body.ai_trip_id;
     const { title, pinned } = body;
@@ -425,10 +475,10 @@ export async function PATCH(request: NextRequest) {
 
     const updated = await updateAIConversation(Number(id), updates);
     if (!updated) {
-      return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
+      return NextResponse.json({ persisted: false });
     }
 
-    return NextResponse.json({ conversation: updated });
+    return NextResponse.json({ conversation: updated, persisted: true });
   } catch (error) {
     console.error('Update AI conversation error:', error);
     return NextResponse.json({ error: 'Failed to update conversation' }, { status: 500 });
@@ -438,13 +488,16 @@ export async function PATCH(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     const user = await getAuthUser(request);
+    if (!user) {
+      return NextResponse.json({ message: 'Guest session cleared', persisted: false });
+    }
     const { searchParams } = new URL(request.url);
     const clearAll = searchParams.get('clear_all') === 'true';
     const convId = searchParams.get('conversation_id') || searchParams.get('ai_trip_id');
 
     if (clearAll) {
-      await clearAIConversations(user ? user.user_id : undefined);
-      return NextResponse.json({ message: 'Chat history cleared' });
+      await clearAIConversations(user.user_id);
+      return NextResponse.json({ message: 'Chat history cleared', persisted: true });
     }
 
     if (!convId) {
@@ -452,7 +505,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     await deleteAIConversation(Number(convId));
-    return NextResponse.json({ message: 'Conversation deleted' });
+    return NextResponse.json({ message: 'Conversation deleted', persisted: true });
   } catch (error) {
     console.error('Delete AI conversation error:', error);
     return NextResponse.json({ error: 'Failed to delete conversation' }, { status: 500 });

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAuth } from '@/context/AuthContext';
 import { AIConversation, AIChatMessage, GeneratedItinerary } from '@/types';
 import {
   Sparkles,
@@ -40,10 +41,10 @@ type ConvGroup = {
 
 function getClientGreeting(isBn: boolean): string {
   const h = new Date().getHours();
-  if (h >= 5 && h < 12) return isBn ? 'সুপ্রভাত!' : 'Good morning!';
-  if (h >= 12 && h < 17) return isBn ? 'শুভ অপরাহ্ন!' : 'Good afternoon!';
-  if (h >= 17 && h < 21) return isBn ? 'শুভ সন্ধ্যা!' : 'Good evening!';
-  return isBn ? 'হ্যালো!' : 'Hello!';
+  if (h >= 5 && h < 12) return isBn ? 'সুপ্রভাত।' : 'Good morning.';
+  if (h >= 12 && h < 17) return isBn ? 'শুভ অপরাহ্ন।' : 'Good afternoon.';
+  if (h >= 17 && h < 21) return isBn ? 'শুভ সন্ধ্যা।' : 'Good evening.';
+  return isBn ? 'শুভ রাত্রি ও স্বাগতম।' : 'Good evening and welcome.';
 }
 
 function groupConversations(items: AIConversation[], isBn: boolean): ConvGroup[] {
@@ -128,7 +129,13 @@ function AITripContent() {
   const initialPref = searchParams.get('preference') || '';
 
   const { language, t } = useLanguage();
+  const { user, loading: authLoading } = useAuth();
   const isBn = language === 'bn';
+
+  // Only signed-up / logged-in members persist history across page refreshes
+  const memberStorageKey = user?.email
+    ? `tripnest_ai_history_${user.email.toLowerCase()}`
+    : null;
 
   // Chat state
   const [conversations, setConversations] = useState<AIConversation[]>([]);
@@ -190,16 +197,69 @@ function AITripContent() {
     setGreetingText(getClientGreeting(isBn));
   }, [isBn]);
 
+  const persistMemberHistory = (nextList: AIConversation[]) => {
+    if (!memberStorageKey) return;
+    try {
+      localStorage.setItem(memberStorageKey, JSON.stringify(nextList));
+    } catch {}
+  };
+
   useEffect(() => {
+    if (authLoading) return;
+
+    // Random guest visitor: always start with clean, non-persisted session history
+    if (!user || !memberStorageKey) {
+      setConversations([]);
+      return;
+    }
+
+    // Signed-in member: load saved history immediately from localStorage, then merge with server DB
+    let localList: AIConversation[] = [];
+    try {
+      const raw = localStorage.getItem(memberStorageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) localList = parsed;
+      }
+    } catch {}
+
+    if (localList.length > 0) {
+      setConversations(localList);
+    }
+
     fetch('/api/ai-trip')
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data.conversations)) {
-          setConversations(data.conversations);
-        }
+        const serverList: AIConversation[] = Array.isArray(data.conversations) ? data.conversations : [];
+        const map = new Map<number, AIConversation>();
+        [...localList, ...serverList].forEach((conv) => {
+          const prev = map.get(conv.conversation_id);
+          if (!prev) {
+            map.set(conv.conversation_id, conv);
+          } else {
+            const prevTime = new Date(prev.updated_at || prev.created_at).getTime() || 0;
+            const nextTime = new Date(conv.updated_at || conv.created_at).getTime() || 0;
+            const winner = nextTime >= prevTime ? conv : prev;
+            const loser = winner === conv ? prev : conv;
+            // Keep whichever copy has more messages if timestamps are close
+            const mergedMsgs =
+              (winner.messages?.length || 0) >= (loser.messages?.length || 0)
+                ? winner.messages
+                : loser.messages;
+            map.set(conv.conversation_id, { ...winner, messages: mergedMsgs });
+          }
+        });
+        const merged = Array.from(map.values()).sort((a, b) => {
+          if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+          return new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
+        });
+        setConversations(merged);
+        persistMemberHistory(merged);
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => {
+        if (localList.length > 0) setConversations(localList);
+      });
+  }, [authLoading, user?.email, memberStorageKey]);
 
   // Only scroll the INNER chat message container (never the whole window), and only after user sends a message
   useEffect(() => {
@@ -235,11 +295,12 @@ function AITripContent() {
 
   const upsertConversation = (conv: AIConversation) => {
     setConversations((prev) => {
-      const next = [conv, ...prev.filter((c) => c.conversation_id !== conv.conversation_id)];
-      return next.sort((a, b) => {
+      const next = [conv, ...prev.filter((c) => c.conversation_id !== conv.conversation_id)].sort((a, b) => {
         if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
         return new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
       });
+      persistMemberHistory(next);
+      return next;
     });
   };
 
@@ -305,7 +366,27 @@ function AITripContent() {
       });
 
       const data = await res.json();
-      if (data.conversation) {
+      if (data.conversation && data.user_message && data.assistant_message) {
+        const existingSaved = activeConvId
+          ? conversations.find((c) => c.conversation_id === activeConvId)
+          : null;
+        const priorMsgs = existingSaved?.messages || messages.filter((m) => !m.id.startsWith('temp_'));
+        const mergedMessages =
+          (data.conversation.messages?.length || 0) >= priorMsgs.length + 2
+            ? data.conversation.messages
+            : [...priorMsgs, data.user_message, data.assistant_message];
+
+        const mergedConv: AIConversation = {
+          ...data.conversation,
+          title: existingSaved?.title || data.conversation.title,
+          pinned: existingSaved?.pinned ?? data.conversation.pinned,
+          messages: mergedMessages
+        };
+
+        setActiveConvId(mergedConv.conversation_id);
+        setMessages(mergedMessages);
+        upsertConversation(mergedConv);
+      } else if (data.conversation) {
         setActiveConvId(data.conversation.conversation_id);
         setMessages(data.conversation.messages || []);
         upsertConversation(data.conversation);
@@ -373,7 +454,25 @@ function AITripContent() {
       });
 
       const data = await res.json();
-      if (data.conversation) {
+      if (data.conversation && data.user_message && data.assistant_message) {
+        const existingSaved = activeConvId
+          ? conversations.find((c) => c.conversation_id === activeConvId)
+          : null;
+        const priorMsgs = existingSaved?.messages || messages.filter((m) => !m.id.startsWith('temp_'));
+        const mergedMessages =
+          (data.conversation.messages?.length || 0) >= priorMsgs.length + 2
+            ? data.conversation.messages
+            : [...priorMsgs, data.user_message, data.assistant_message];
+        const mergedConv: AIConversation = {
+          ...data.conversation,
+          title: existingSaved?.title || data.conversation.title,
+          pinned: existingSaved?.pinned ?? data.conversation.pinned,
+          messages: mergedMessages
+        };
+        setActiveConvId(mergedConv.conversation_id);
+        setMessages(mergedMessages);
+        upsertConversation(mergedConv);
+      } else if (data.conversation) {
         setActiveConvId(data.conversation.conversation_id);
         setMessages(data.conversation.messages || []);
         upsertConversation(data.conversation);
@@ -388,21 +487,25 @@ function AITripContent() {
   const handleTogglePin = async (e: React.MouseEvent, conv: AIConversation) => {
     e.stopPropagation();
     const nextPinned = !conv.pinned;
-    setConversations((prev) =>
-      prev
+    setConversations((prev) => {
+      const next = prev
         .map((c) => (c.conversation_id === conv.conversation_id ? { ...c, pinned: nextPinned } : c))
         .sort((a, b) => {
           if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
           return new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
-        })
-    );
-    try {
-      await fetch('/api/ai-trip', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conversation_id: conv.conversation_id, pinned: nextPinned })
-      });
-    } catch {}
+        });
+      persistMemberHistory(next);
+      return next;
+    });
+    if (user) {
+      try {
+        await fetch('/api/ai-trip', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conversation_id: conv.conversation_id, pinned: nextPinned })
+        });
+      } catch {}
+    }
   };
 
   const startRename = (e: React.MouseEvent, conv: AIConversation) => {
@@ -416,37 +519,50 @@ function AITripContent() {
     setEditingId(null);
     if (!trimmed || trimmed === conv.title) return;
 
-    setConversations((prev) =>
-      prev.map((c) => (c.conversation_id === conv.conversation_id ? { ...c, title: trimmed } : c))
-    );
-    try {
-      await fetch('/api/ai-trip', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conversation_id: conv.conversation_id, title: trimmed })
-      });
-    } catch {}
+    setConversations((prev) => {
+      const next = prev.map((c) => (c.conversation_id === conv.conversation_id ? { ...c, title: trimmed } : c));
+      persistMemberHistory(next);
+      return next;
+    });
+    if (user) {
+      try {
+        await fetch('/api/ai-trip', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conversation_id: conv.conversation_id, title: trimmed })
+        });
+      } catch {}
+    }
   };
 
   const handleDeleteConv = async (e: React.MouseEvent, id: number) => {
     e.stopPropagation();
-    setConversations((prev) => prev.filter((c) => c.conversation_id !== id));
+    setConversations((prev) => {
+      const next = prev.filter((c) => c.conversation_id !== id);
+      persistMemberHistory(next);
+      return next;
+    });
     if (activeConvId === id) {
       handleNewChat();
     }
-    try {
-      await fetch(`/api/ai-trip?conversation_id=${id}`, { method: 'DELETE' });
-    } catch {}
+    if (user) {
+      try {
+        await fetch(`/api/ai-trip?conversation_id=${id}`, { method: 'DELETE' });
+      } catch {}
+    }
   };
 
   const handleClearAll = async () => {
     if (conversations.length === 0) return;
     if (!confirm(isBn ? 'সব চ্যাট ইতিহাস মুছে ফেলতে চান?' : 'Clear all saved AI chat history?')) return;
     setConversations([]);
+    persistMemberHistory([]);
     handleNewChat();
-    try {
-      await fetch('/api/ai-trip?clear_all=true', { method: 'DELETE' });
-    } catch {}
+    if (user) {
+      try {
+        await fetch('/api/ai-trip?clear_all=true', { method: 'DELETE' });
+      } catch {}
+    }
   };
 
   const handleSaveItineraryToTrips = async (msgId: string, itinerary: GeneratedItinerary) => {
@@ -541,8 +657,9 @@ function AITripContent() {
             type="text"
             value={historySearch}
             onChange={(e) => setHistorySearch(e.target.value)}
-            placeholder={isBn ? 'চ্যাট খুঁজুন...' : 'Search chats...'}
-            className="w-full pl-8 pr-8 py-2 bg-zinc-900 border border-zinc-800 focus:border-emerald-500/60 rounded-xl text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none transition-colors"
+            placeholder=""
+            aria-label="Search chats"
+            className="w-full pl-8 pr-8 py-2 bg-zinc-900 border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-zinc-200 focus:outline-none transition-colors"
           />
           {historySearch && (
             <button
@@ -689,16 +806,26 @@ function AITripContent() {
       </div>
 
       {/* Footer */}
-      <div className="p-3 border-t border-zinc-800/80 flex items-center justify-between text-[10px]">
-        <div className="flex items-center gap-1.5 text-zinc-400">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>{isBn ? 'TripNest AI • সক্রিয়' : 'TripNest AI • Online'}</span>
-        </div>
+      <div className="p-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-[10px]">
+        {user ? (
+          <div className="flex items-center gap-1.5 text-emerald-400/90 truncate">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="truncate">{isBn ? 'অ্যাকাউন্টে সংরক্ষিত' : 'Saved to your account'}</span>
+          </div>
+        ) : (
+          <Link
+            href="/login"
+            className="flex items-center gap-1.5 text-zinc-400 hover:text-emerald-400 transition-colors truncate"
+          >
+            <span className="w-2 h-2 rounded-full bg-zinc-500 shrink-0" />
+            <span className="truncate">{isBn ? 'সংরক্ষণ করতে লগইন করুন' : 'Guest • Sign in to save'}</span>
+          </Link>
+        )}
         {conversations.length > 0 && (
           <button
             type="button"
             onClick={handleClearAll}
-            className="text-zinc-500 hover:text-rose-400 font-semibold transition-colors"
+            className="text-zinc-500 hover:text-rose-400 font-semibold transition-colors shrink-0"
           >
             {isBn ? 'সব মুছুন' : 'Clear all'}
           </button>
@@ -802,19 +929,19 @@ function AITripContent() {
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-xl shadow-emerald-600/25">
                   <Sparkles className="w-7 h-7" />
                 </div>
-                <div className="space-y-2">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-                    <span>{greetingText || 'Hello!'}</span>
+                <div className="space-y-2.5 animate-soft-fade">
+                  <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+                    <span>{greetingText || 'Welcome.'}</span>
                   </div>
                   <h1 className="text-2xl sm:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">
                     {isBn
-                      ? 'TripNest-এর সাথে আজকে কোথায় যেতে চান?'
-                      : 'Where would you like to go with TripNest?'}
+                      ? 'TripNest-এ আপনাকে শান্ত স্বাগতম'
+                      : 'Where would you like to wander with TripNest?'}
                   </h1>
-                  <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-lg mx-auto leading-relaxed">
+                  <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
                     {isBn
-                      ? 'যেকোনো সময় “হাই” লিখে কথা শুরু করুন, ৬৪ জেলার তথ্য জিজ্ঞেস করুন, অথবা পূর্ণাঙ্গ ভ্রমণ পরিকল্পনা তৈরি করুন।'
-                      : 'Say "hi" to chat, ask anything about all 64 districts of Bangladesh, or request a complete day-by-day itinerary.'}
+                      ? 'তাড়াহুড়ো নেই—আপনার পছন্দের জায়গা, বাজেট বা ভ্রমণ পরিকল্পনা নিয়ে নিচে লিখুন।'
+                      : 'Take your time — explore ideas across 64 districts of Bangladesh at your own pace.'}
                   </p>
                 </div>
 
@@ -841,7 +968,7 @@ function AITripContent() {
             {messages.map((msg) => {
               const isUser = msg.role === 'user';
               return (
-                <div key={msg.id} className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
+                <div key={msg.id} className={`flex gap-3 animate-soft-fade ${isUser ? 'justify-end' : 'justify-start'}`}>
                   {!isUser && (
                     <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shrink-0 shadow-sm mt-0.5">
                       <Sparkles className="w-4 h-4" />
@@ -1036,8 +1163,9 @@ function AITripContent() {
                   type="text"
                   value={preference}
                   onChange={(e) => setPreference(e.target.value)}
-                  placeholder={isBn ? 'যেকোনো জেলা বা স্থানের নাম লিখুন...' : 'Type any destination or district...'}
-                  className="w-full pl-3.5 pr-9 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  placeholder=""
+                  aria-label="Destination"
+                  className="w-full pl-3.5 pr-9 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
                 />
                 {preference && (
                   <button
@@ -1098,8 +1226,9 @@ function AITripContent() {
                     type="text"
                     value={interests}
                     onChange={(e) => setInterests(e.target.value)}
-                    placeholder={t('interests_placeholder')}
-                    className="w-full pl-3.5 pr-8 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    placeholder=""
+                    aria-label="Interests"
+                    className="w-full pl-3.5 pr-8 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
                   />
                   {interests && (
                     <button type="button" onClick={() => setInterests('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400">
@@ -1119,28 +1248,25 @@ function AITripContent() {
           </div>
         )}
 
-        {/* Sticky Bottom Chat Composer (ChatGPT / Claude / Antigravity style) */}
-        <div className="no-print shrink-0 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 sm:px-6 py-3.5">
+        {/* Sticky Bottom Chat Composer (Blank, calm & eye-soothing) */}
+        <div className="no-print shrink-0 border-t border-zinc-200/80 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-4 sm:px-6 py-4">
           <form onSubmit={handleChatSubmit} className="max-w-3xl mx-auto">
-            <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 rounded-2xl px-3.5 py-2 transition-all">
+            <div className="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200/90 dark:border-zinc-700/80 focus-within:border-emerald-400/80 focus-within:ring-2 focus-within:ring-emerald-500/15 rounded-2xl px-4 py-2 transition-all shadow-sm">
               <input
                 ref={inputRef}
                 type="text"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                placeholder={
-                  isBn
-                    ? '“হাই” লিখুন, ভ্রমণের প্রশ্ন করুন, অথবা ট্রিপ প্ল্যান চান...'
-                    : 'Say "hi", ask a travel question, or request a trip plan...'
-                }
-                className="flex-1 bg-transparent text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none py-1"
+                placeholder=""
+                aria-label="Message TripNest AI"
+                className="flex-1 bg-transparent text-xs sm:text-sm text-zinc-800 dark:text-zinc-100 focus:outline-none py-1.5"
               />
               {inputText && (
                 <button
                   type="button"
                   onClick={() => setInputText('')}
                   aria-label="Clear message"
-                  className="p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-full"
+                  className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded-full transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1149,14 +1275,10 @@ function AITripContent() {
                 type="submit"
                 disabled={sending || !inputText.trim()}
                 aria-label="Send message"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white transition-all active:scale-95 shrink-0"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-600/90 hover:bg-emerald-600 disabled:opacity-35 text-white transition-all active:scale-95 shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>
-            </div>
-            <div className="flex items-center justify-between mt-1.5 px-1 text-[10px] text-zinc-400">
-              <span>{isBn ? 'প্রতিটি চ্যাট আপনার হিস্ট্রি সাইডবারে সংরক্ষিত থাকে' : 'Conversations save accurately to your History sidebar'}</span>
-              <span>{isBn ? 'পাঠাতে Enter চাপুন' : 'Press Enter to send'}</span>
             </div>
           </form>
         </div>

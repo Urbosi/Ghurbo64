@@ -17,10 +17,10 @@ export interface ChatEngineResult {
 }
 
 export function getGreetingByHour(hour: number, isBn: boolean): string {
-  if (hour >= 5 && hour < 12) return isBn ? 'সুপ্রভাত!' : 'Good morning!';
-  if (hour >= 12 && hour < 17) return isBn ? 'শুভ অপরাহ্ন!' : 'Good afternoon!';
-  if (hour >= 17 && hour < 21) return isBn ? 'শুভ সন্ধ্যা!' : 'Good evening!';
-  return isBn ? 'হ্যালো!' : 'Hello!';
+  if (hour >= 5 && hour < 12) return isBn ? 'সুপ্রভাত।' : 'Good morning.';
+  if (hour >= 12 && hour < 17) return isBn ? 'শুভ অপরাহ্ন।' : 'Good afternoon.';
+  if (hour >= 17 && hour < 21) return isBn ? 'শুভ সন্ধ্যা।' : 'Good evening.';
+  return isBn ? 'শুভ রাত্রি ও স্বাগতম।' : 'Good evening and welcome.';
 }
 
 export function getBangladeshHour(clientHour?: number): number {
@@ -360,8 +360,8 @@ export function processChatMessage(
       type: 'chat',
       intent: 'greeting',
       reply: isBn
-        ? `${greeting} 👋 আমি **TripNest AI**, আপনার বাংলাদেশের ৬৪ জেলার স্মার্ট ভ্রমণ সঙ্গী!\n\nআজকে আপনি **TripNest**-এর সাথে কোথায় ঘুরতে যেতে চান? আপনি আমাকে কোনো জেলার তথ্য জিজ্ঞেস করতে পারেন, বাজেট পরামর্শ চাইতে পারেন, অথবা সরাসরি একটি পূর্ণাঙ্গ ভ্রমণ পরিকল্পনা তৈরি করতে বলতে পারেন।`
-        : `${greeting} 👋 Welcome to **TripNest AI** — your personal travel companion for all 64 districts of Bangladesh!\n\nWhere would you like to go with TripNest today? You can chat with me about destinations, budgets, food, best seasons, transport, or ask me to build a complete day-by-day itinerary.`,
+        ? `${greeting} TripNest-এ আপনাকে শান্ত ও আন্তরিক স্বাগতম।\n\nনতুন কোনো ভ্রমণের ভাবনা কি মনে ঘুরছে? আজ আপনি কোন শান্ত প্রান্তর, পাহাড়, সমুদ্র বা ঐতিহাসিক জায়গায় যেতে চান—নিশ্চিন্তে বলুন, আমি পাশে আছি।`
+        : `${greeting} It's lovely to welcome you to TripNest.\n\nTake your time — where would you like to wander with TripNest? Whether you're looking for quiet coastal waves, misty hills, heritage stories, or a calm day-by-day plan, I'm here to help gently guide your journey.`,
       suggestions: isBn
         ? ['সেরা সমুদ্র সৈকত কোনটি?', '১০,০০০ টাকার মধ্যে বাজেট ট্রিপ', 'সাজেক ভ্যালি ৩ দিনের প্ল্যান', 'তুমি কী কী করতে পারো?']
         : ['Plan a 3-day Sajek trip', 'Best beaches in Bangladesh', 'Budget trips under ৳10,000', 'What can you help me with?']
@@ -374,8 +374,8 @@ export function processChatMessage(
       type: 'chat',
       intent: 'smalltalk_how',
       reply: isBn
-        ? `আমি দারুণ আছি, ধন্যবাদ! 😊 আপনার পরবর্তী ভ্রমণের পরিকল্পনা করতে পুরোপুরি প্রস্তুত।\n\nআপনার কেমন লাগছে? আপনি কি পাহাড়, সমুদ্র সৈকত নাকি ঐতিহাসিক কোনো জায়গা ঘুরতে পছন্দ করেন?`
-        : `I'm doing great and ready to explore Bangladesh with you! 😊 Thanks for asking.\n\nHow are you doing today? Tell me what kind of vibe you're craving — misty hills, sandy beaches, wetlands, or heritage sites — and I'll find the perfect spot!`,
+        ? `${greeting} আমি ভালো আছি, ধন্যবাদ। আশা করি আপনার দিনটিও সুন্দর ও প্রশান্তিময় কাটছে।\n\nযখন মনে হবে, বলবেন—পাহাড়, সমুদ্র নাকি কোনো নিরিবিলি ঐতিহাসিক স্থান, কোথায় যেতে ভালো লাগবে?`
+        : `${greeting} I'm doing well and calm, thank you for asking. I hope your day is going gently too.\n\nWhenever you feel like planning or simply exploring ideas, tell me what kind of place feels right — misty hills, quiet beaches, rivers, or timeless heritage.`,
       suggestions: isBn
         ? ['পাহাড়ি গন্তব্য দেখাও', 'সমুদ্র সৈকত সাজেশন দাও', 'ঐতিহাসিক স্থানসমূহ']
         : ['Recommend hill destinations', 'Top historical places', 'Plan a weekend getaway']
@@ -667,8 +667,8 @@ export function processChatMessage(
     type: 'chat',
     intent: 'clarify',
     reply: isBn
-      ? `আপনি লিখেছেন: *"${message}"* 😊\n\nআমি TripNest-এর বাংলাদেশ ভ্রমণ সহকারী — আপনাকে কীভাবে সাহায্য করতে পারি? যেমন আপনি জানতে পারেন **কোনো জেলার তথ্য, বাজেট ট্রিপ, সেরা সময়, স্থানীয় খাবার, যাতায়াত রুট**, অথবা বলতে পারেন *"কক্সবাজারে ৩ দিনের প্ল্যান তৈরি করো"*।`
-      : `Got your message: *"${message}"* 😊\n\nI want to give you the most helpful answer! Are you looking for info on a **specific Bangladesh district**, **budget/food/season advice**, or would you like me to **plan a multi-day itinerary**? Tell me where you'd like to go with TripNest!`,
+      ? `${greeting} আপনার বার্তাটি পেয়েছি—*"${message}"*।\n\nআমি শান্তভাবে আপনাকে সাহায্য করতে চাই। আপনি কি বাংলাদেশের কোনো নির্দিষ্ট **জেলা বা দর্শনীয় স্থান**, **বাজেট**, **খাবার**, **সেরা সময়** সম্পর্কে জানতে চান, নাকি একটি **ভ্রমণ পরিকল্পনা** সাজিয়ে দিতে বলবেন?`
+      : `${greeting} Thank you for reaching out — I received *"${message}"*.\n\nTake a moment to let me know what would help you most. I can gently guide you on any **Bangladesh district**, **budget & transport**, **best season**, **local food**, or craft a calm **day-by-day itinerary** whenever you're ready.`,
     suggestions: isBn
       ? ['সেরা দর্শনীয় স্থান দেখাও', 'কম বাজেটের ট্রিপ সাজেশন', 'কক্সবাজার ৩ দিনের প্ল্যান']
       : ['Recommend top places to visit', 'Best budget trips in Bangladesh', 'Plan a 3-day Sajek trip']

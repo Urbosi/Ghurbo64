@@ -51,5 +51,14 @@ export async function getAuthUser(request: NextRequest): Promise<User | null> {
   if (!decoded || !decoded.email) return null;
 
   const user = await findUserByEmail(decoded.email);
-  return user;
+  if (user) return user;
+
+  // Serverless fallback when running without MongoDB: preserve verified signed-in session across instances
+  return {
+    user_id: decoded.user_id,
+    name: decoded.name || decoded.email.split('@')[0],
+    email: decoded.email,
+    role: decoded.role || 'traveler',
+    preferred_language: decoded.preferred_language || 'en'
+  };
 }
