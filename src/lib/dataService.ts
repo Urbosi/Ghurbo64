@@ -17,9 +17,29 @@ import { District, Destination, User, Review, Favorite, Trip, AITrip, AIConversa
 
 // In-memory + local JSON fallback stores (allows the app to persist immediately even without MongoDB running)
 const _persisted = readLocalStore();
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __tripnestMemUsers: User[] | undefined;
+}
+
+function getSyncedMemUsers(): User[] {
+  const fromDisk = readLocalStore().users;
+  if (Array.isArray(fromDisk) && fromDisk.length > 0) {
+    global.__tripnestMemUsers = fromDisk;
+    return fromDisk;
+  }
+  if (!global.__tripnestMemUsers) {
+    global.__tripnestMemUsers = Array.isArray(_persisted.users) && _persisted.users.length > 0
+      ? _persisted.users
+      : [...INITIAL_USERS];
+  }
+  return global.__tripnestMemUsers;
+}
+
 let memDistricts: District[] = [...BANGLADESH_DISTRICTS];
 let memDestinations: Destination[] = [...INITIAL_DESTINATIONS];
-let memUsers: User[] = [...INITIAL_USERS];
+let memUsers: User[] = getSyncedMemUsers();
 let memReviews: Review[] = [...INITIAL_REVIEWS];
 let memFavorites: Favorite[] = [...INITIAL_FAVORITES];
 let memTrips: Trip[] = [...INITIAL_TRIPS];
@@ -190,14 +210,20 @@ export async function deleteDestination(id: number): Promise<boolean> {
 
 // =================== USERS & AUTH ===================
 export async function findUserByEmail(email: string): Promise<User | null> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail) return null;
+
   const { isConnected } = await connectToDatabase();
   if (isConnected) {
     try {
-      const doc = await UserModel.findOne({ email: email.toLowerCase() }).lean();
+      await ensureDataSeeded();
+      const doc = await UserModel.findOne({ email: normalizedEmail }).lean();
       if (doc) return doc as unknown as User;
     } catch {}
   }
-  return memUsers.find(u => u.email.toLowerCase() === email.toLowerCase()) || null;
+
+  memUsers = getSyncedMemUsers();
+  return memUsers.find(u => u.email.trim().toLowerCase() === normalizedEmail) || null;
 }
 
 export async function createUser(userData: {
@@ -207,10 +233,11 @@ export async function createUser(userData: {
   role?: 'traveler' | 'admin';
   preferred_language?: 'en' | 'bn';
 }): Promise<User> {
+  const normalizedEmail = userData.email.trim().toLowerCase();
   const newUser: User = {
     user_id: Date.now(),
-    name: userData.name,
-    email: userData.email.toLowerCase(),
+    name: userData.name.trim(),
+    email: normalizedEmail,
     password: userData.password,
     role: userData.role || 'traveler',
     preferred_language: userData.preferred_language || 'en',
@@ -220,12 +247,18 @@ export async function createUser(userData: {
   const { isConnected } = await connectToDatabase();
   if (isConnected) {
     try {
+      await ensureDataSeeded();
       const doc = await UserModel.create(newUser);
       return doc.toObject() as User;
-    } catch {}
+    } catch (err) {
+      console.error('MongoDB createUser failed:', err instanceof Error ? err.message : err);
+    }
   }
 
-  memUsers.push(newUser);
+  memUsers = getSyncedMemUsers();
+  memUsers = [...memUsers.filter(u => u.email.trim().toLowerCase() !== normalizedEmail), newUser];
+  global.__tripnestMemUsers = memUsers;
+  writeLocalStore({ users: memUsers });
   return newUser;
 }
 
@@ -233,10 +266,13 @@ export async function getAllUsers(): Promise<User[]> {
   const { isConnected } = await connectToDatabase();
   if (isConnected) {
     try {
+      await ensureDataSeeded();
       const docs = await UserModel.find().select('-password').lean();
       if (docs.length > 0) return docs as unknown as User[];
     } catch {}
   }
+
+  memUsers = getSyncedMemUsers();
   return memUsers.map(({ password, ...rest }) => rest as User);
 }
 

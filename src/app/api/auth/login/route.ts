@@ -5,12 +5,13 @@ import { comparePassword, signToken } from '@/lib/auth';
 export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json();
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!email || !password) {
+    if (!cleanEmail || !password) {
       return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
     }
 
-    const user = await findUserByEmail(email);
+    const user = await findUserByEmail(cleanEmail);
     if (!user) {
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
     }

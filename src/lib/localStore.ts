@@ -1,8 +1,9 @@
 import fs from 'fs';
 import path from 'path';
-import { Feedback, AITrip, AIConversation } from '../types';
+import { Feedback, AITrip, AIConversation, User } from '../types';
 
 interface LocalStoreData {
+  users?: User[];
   feedbacks?: Feedback[];
   aiTrips?: AITrip[];
   aiConversations?: AIConversation[];

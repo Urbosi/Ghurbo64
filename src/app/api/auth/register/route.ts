@@ -5,20 +5,26 @@ import { hashPassword, signToken } from '@/lib/auth';
 export async function POST(request: NextRequest) {
   try {
     const { name, email, password } = await request.json();
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (!name || !email || !password) {
+    if (!cleanName || !cleanEmail || !password) {
       return NextResponse.json({ error: 'Name, email and password are required' }, { status: 400 });
     }
 
-    const existing = await findUserByEmail(email);
+    if (typeof password !== 'string' || password.length < 6) {
+      return NextResponse.json({ error: 'Password must be at least 6 characters' }, { status: 400 });
+    }
+
+    const existing = await findUserByEmail(cleanEmail);
     if (existing) {
       return NextResponse.json({ error: 'Email already registered' }, { status: 409 });
     }
 
     const hashedPassword = await hashPassword(password);
     const newUser = await createUser({
-      name,
-      email,
+      name: cleanName,
+      email: cleanEmail,
       password: hashedPassword,
       role: 'traveler',
       preferred_language: 'en'
