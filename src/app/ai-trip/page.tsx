@@ -159,7 +159,8 @@ function AITripContent() {
   const [savedMsgId, setSavedMsgId] = useState<string | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
 
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const shouldAutoScrollRef = useRef(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const PRESET_DESTINATIONS = [
@@ -200,8 +201,15 @@ function AITripContent() {
       .catch(() => {});
   }, []);
 
+  // Only scroll the INNER chat message container (never the whole window), and only after user sends a message
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!shouldAutoScrollRef.current) return;
+    const el = chatScrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    if (!sending) {
+      shouldAutoScrollRef.current = false;
+    }
   }, [messages.length, sending]);
 
   const activeConversation = useMemo(
@@ -236,6 +244,7 @@ function AITripContent() {
   };
 
   const handleNewChat = () => {
+    shouldAutoScrollRef.current = false;
     setActiveConvId(null);
     setMessages([]);
     setInputText('');
@@ -243,14 +252,23 @@ function AITripContent() {
     setInterests('');
     setShowBuilder(false);
     setMobileDrawerOpen(false);
-    setTimeout(() => inputRef.current?.focus(), 60);
+    if (chatScrollRef.current) {
+      chatScrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
   };
 
   const handleSelectConversation = (conv: AIConversation) => {
+    shouldAutoScrollRef.current = false;
     setActiveConvId(conv.conversation_id);
     setMessages(conv.messages || []);
     setShowBuilder(false);
     setMobileDrawerOpen(false);
+    requestAnimationFrame(() => {
+      if (chatScrollRef.current) {
+        chatScrollRef.current.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    });
   };
 
   const sendChatMessage = async (textToSend: string) => {
@@ -265,6 +283,7 @@ function AITripContent() {
       timestamp: new Date().toISOString()
     };
 
+    shouldAutoScrollRef.current = true;
     setMessages((prev) => [...prev, tempUserMsg]);
     setInputText('');
     setSending(true);
@@ -331,6 +350,7 @@ function AITripContent() {
       timestamp: new Date().toISOString()
     };
 
+    shouldAutoScrollRef.current = true;
     setMessages((prev) => [...prev, previewMsg]);
     setShowBuilder(false);
     setSending(true);
@@ -774,7 +794,7 @@ function AITripContent() {
         </div>
 
         {/* Scrollable Chat Messages Area */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div ref={chatScrollRef} className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="max-w-3xl mx-auto space-y-6">
             {/* Empty Welcome View */}
             {messages.length === 0 && !sending && (
@@ -990,8 +1010,6 @@ function AITripContent() {
                 </div>
               </div>
             )}
-
-            <div ref={bottomRef} />
           </div>
         </div>
 
