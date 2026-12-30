@@ -200,7 +200,7 @@ export default function Navbar() {
             </button>
 
             {/* Admin Badge/Link */}
-            {isAdmin && (
+            {isAdmin ? (
               <Link
                 href="/admin"
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold ${
@@ -212,7 +212,19 @@ export default function Navbar() {
                 <ShieldAlert className="w-3.5 h-3.5" />
                 <span>Admin</span>
               </Link>
-            )}
+            ) : !user ? (
+              <Link
+                href="/admin/login"
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                  pathname === '/admin/login'
+                    ? 'bg-rose-600 text-white border-rose-600'
+                    : 'text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/70 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+                }`}
+              >
+                <ShieldAlert className="w-3.5 h-3.5" />
+                <span>Admin</span>
+              </Link>
+            ) : null}
 
             {/* User Profile / Login */}
             {user ? (
@@ -298,7 +310,7 @@ export default function Navbar() {
             );
           })}
 
-          {isAdmin && (
+          {isAdmin ? (
             <Link
               href="/admin"
               onClick={() => setMobileMenuOpen(false)}
@@ -307,7 +319,16 @@ export default function Navbar() {
               <ShieldAlert className="w-4 h-4" />
               <span>Admin Management Dashboard</span>
             </Link>
-          )}
+          ) : !user ? (
+            <Link
+              href="/admin/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+            >
+              <ShieldAlert className="w-4 h-4" />
+              <span>Admin Login</span>
+            </Link>
+          ) : null}
 
           <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800">
             {user ? (
