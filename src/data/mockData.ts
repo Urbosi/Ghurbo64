@@ -7,7 +7,7 @@ export const INITIAL_USERS: User[] = [
     _id: "user_admin_001",
     user_id: 1,
     name: "Admin User",
-    email: "admin@ghurbo64.com",
+    email: "admin@tripnest.com",
     password: "$2b$10$HGyy6pTSM1HE5INr6fR5MeYRn7Z7RqafRD8dcEv5Zc42AOUr0rbJS", // admin123
     role: "admin",
     preferred_language: "en",
