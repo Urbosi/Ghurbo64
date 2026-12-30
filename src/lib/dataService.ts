@@ -276,6 +276,23 @@ export async function getAllUsers(): Promise<User[]> {
   return memUsers.map(({ password, ...rest }) => rest as User);
 }
 
+export async function deleteUser(userId: number): Promise<boolean> {
+  const numId = Number(userId);
+  const { isConnected } = await connectToDatabase();
+  if (isConnected) {
+    try {
+      await UserModel.deleteOne({ user_id: numId });
+    } catch (err) {
+      console.error('MongoDB deleteUser failed:', err instanceof Error ? err.message : err);
+    }
+  }
+
+  memUsers = getSyncedMemUsers().filter(u => Number(u.user_id) !== numId);
+  global.__ghurbo64MemUsers = memUsers;
+  writeLocalStore({ users: memUsers });
+  return true;
+}
+
 // =================== REVIEWS ===================
 export async function getReviews(destinationId?: number): Promise<Review[]> {
   const { isConnected } = await connectToDatabase();

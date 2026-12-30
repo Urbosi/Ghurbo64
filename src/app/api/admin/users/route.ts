@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllUsers } from '@/lib/dataService';
+import { getAllUsers, deleteUser } from '@/lib/dataService';
 import { getAuthUser } from '@/lib/auth';
 
 export async function GET(request: NextRequest) {
@@ -14,5 +14,30 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Fetch users error:', error);
     return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const user = await getAuthUser(request);
+    if (!user || user.role !== 'admin') {
+      return NextResponse.json({ error: 'Unauthorized. Admin access required' }, { status: 403 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const userId = Number(searchParams.get('user_id'));
+    if (!userId || Number.isNaN(userId)) {
+      return NextResponse.json({ error: 'Valid user_id is required' }, { status: 400 });
+    }
+
+    if (Number(user.user_id) === userId) {
+      return NextResponse.json({ error: 'You cannot delete your own admin account' }, { status: 400 });
+    }
+
+    await deleteUser(userId);
+    return NextResponse.json({ message: 'Member removed successfully' });
+  } catch (error) {
+    console.error('Delete user error:', error);
+    return NextResponse.json({ error: 'Failed to remove member' }, { status: 500 });
   }
 }

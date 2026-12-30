@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 
 export default function AdminPage() {
-  const { loading: authLoading, isAdmin } = useAuth();
+  const { user: currentUser, loading: authLoading, isAdmin } = useAuth();
   const { t } = useLanguage();
 
   const [activeTab, setActiveTab] = useState<'destinations' | 'reviews' | 'feedback' | 'users'>('destinations');
@@ -125,6 +125,18 @@ export default function AdminPage() {
       }
     } catch (err) {
       console.error('Delete feedback error:', err);
+    }
+  };
+
+  const handleDeleteUser = async (member: User) => {
+    if (!confirm(`Remove member "${member.name}" (${member.email})? They will no longer be able to log in.`)) return;
+    try {
+      const res = await fetch(`/api/admin/users?user_id=${member.user_id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setUsers(users.filter(u => u.user_id !== member.user_id));
+      }
+    } catch (err) {
+      console.error('Delete user error:', err);
     }
   };
 
@@ -514,26 +526,48 @@ export default function AdminPage() {
                   <th className="p-3.5">Role</th>
                   <th className="p-3.5">Language</th>
                   <th className="p-3.5">Joined</th>
+                  <th className="p-3.5 text-right">{t('action')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                {users.map((u) => (
-                  <tr key={u.user_id}>
-                    <td className="p-3.5 font-bold text-zinc-900 dark:text-zinc-100">{u.name}</td>
-                    <td className="p-3.5 text-zinc-500">{u.email}</td>
-                    <td className="p-3.5">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                        u.role === 'admin'
-                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400'
-                          : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
-                      }`}>
-                        {u.role}
-                      </span>
-                    </td>
-                    <td className="p-3.5 uppercase text-zinc-500">{u.preferred_language || 'en'}</td>
-                    <td className="p-3.5 text-zinc-400">{u.created_at ? new Date(u.created_at).toLocaleDateString() : 'Active'}</td>
-                  </tr>
-                ))}
+                {users.map((u) => {
+                  const isSelf = currentUser && Number(u.user_id) === Number(currentUser.user_id);
+                  return (
+                    <tr key={u.user_id}>
+                      <td className="p-3.5 font-bold text-zinc-900 dark:text-zinc-100">
+                        {u.name}
+                        {isSelf && (
+                          <span className="ml-2 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            (You)
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-3.5 text-zinc-500">{u.email}</td>
+                      <td className="p-3.5">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          u.role === 'admin'
+                            ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400'
+                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
+                        }`}>
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="p-3.5 uppercase text-zinc-500">{u.preferred_language || 'en'}</td>
+                      <td className="p-3.5 text-zinc-400">{u.created_at ? new Date(u.created_at).toLocaleDateString() : 'Active'}</td>
+                      <td className="p-3.5 text-right">
+                        {!isSelf && (
+                          <button
+                            onClick={() => handleDeleteUser(u)}
+                            className="p-1.5 text-zinc-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                            title={t('delete')}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -18,6 +18,13 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const user = await getAuthUser(request);
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Please sign in or register as a member to post a review.' },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const { destination_id, destination_name, rating, comment } = body;
 
@@ -26,8 +33,8 @@ export async function POST(request: NextRequest) {
     }
 
     const newReview = await createReview({
-      user_id: user ? user.user_id : 'traveler_guest',
-      user_name: user ? user.name : 'Verified Traveler',
+      user_id: user.user_id,
+      user_name: user.name,
       destination_id: Number(destination_id),
       destination_name: destination_name || '',
       rating: Number(rating),

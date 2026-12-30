@@ -5,12 +5,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { Compass, Lock, Mail, ArrowRight, ShieldCheck, User } from 'lucide-react';
+import { Compass, Lock, Mail, ArrowRight, UserPlus } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isBn = language === 'bn';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,25 +27,11 @@ export default function LoginPage() {
     setSubmitting(false);
 
     if (res.success) {
-      router.push('/');
-    } else {
-      setError(res.error || 'Failed to login');
-    }
-  };
-
-  const handleQuickDemo = async (role: 'traveler' | 'admin') => {
-    setError('');
-    setSubmitting(true);
-    const demoEmail = role === 'admin' ? 'admin@ghurbo64.com' : 'traveler@ghurbo64.com';
-    const demoPass = role === 'admin' ? 'admin123' : 'traveler123';
-    setEmail(demoEmail);
-    setPassword(demoPass);
-
-    const res = await login(demoEmail, demoPass);
-    setSubmitting(false);
-    if (res.success) {
-      if (role === 'admin') router.push('/admin');
-      else router.push('/');
+      if (res.user?.role === 'admin') {
+        router.push('/admin');
+      } else {
+        router.push('/');
+      }
     } else {
       setError(res.error || 'Failed to login');
     }
@@ -65,42 +52,13 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="space-y-2">
-          <span className="text-[11px] font-semibold text-zinc-400 block text-center uppercase tracking-wider">
-            Quick One-Click Demo Access
-          </span>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('traveler')}
-              className="flex items-center justify-center gap-1.5 p-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 rounded-xl text-xs font-bold hover:bg-emerald-100 transition-colors"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Traveler Demo</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleQuickDemo('admin')}
-              className="flex items-center justify-center gap-1.5 p-2 bg-rose-50 dark:bg-rose-950/40 border border-rose-500/30 text-rose-700 dark:text-rose-400 rounded-xl text-xs font-bold hover:bg-rose-100 transition-colors"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Admin Demo</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="relative flex items-center justify-center">
-          <div className="border-t border-zinc-200 dark:border-zinc-800 w-full"></div>
-          <span className="bg-white dark:bg-zinc-900 px-3 text-[10px] text-zinc-400 font-semibold uppercase absolute">or</span>
-        </div>
-
         {error && (
           <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold text-center">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
               {t('email_label')}
@@ -112,6 +70,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder=""
+                autoComplete="off"
                 className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 required
               />
@@ -129,6 +88,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder=""
+                autoComplete="current-password"
                 className="w-full pl-10 pr-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 required
               />
@@ -145,10 +105,25 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-xs text-zinc-500">
-          <Link href="/register" className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline">
-            {t('nav_register')}
-          </Link>
+        <div className="relative flex items-center justify-center">
+          <div className="border-t border-zinc-200 dark:border-zinc-800 w-full"></div>
+          <span className="bg-white dark:bg-zinc-900 px-3 text-[10px] text-zinc-400 font-semibold uppercase absolute">
+            {isBn ? 'অথবা' : 'new here?'}
+          </span>
+        </div>
+
+        <Link
+          href="/register"
+          className="w-full py-2.5 bg-zinc-50 dark:bg-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-500/40 text-zinc-800 dark:text-zinc-100 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2"
+        >
+          <UserPlus className="w-4 h-4 text-emerald-600" />
+          <span>{isBn ? 'নতুন মেম্বার অ্যাকাউন্ট খুলুন' : 'Create Your Member Account'}</span>
+        </Link>
+
+        <p className="text-center text-[11px] text-zinc-500 dark:text-zinc-400">
+          {isBn
+            ? 'যেকোনো ভ্রমণকারী নিজের জিমেইল ও পাসওয়ার্ড দিয়ে রেজিস্টার করে রিভিউ ও AI প্ল্যান সংরক্ষণ করতে পারবেন।'
+            : 'Anyone can register with their own email and password — your reviews and AI trip history are saved under your name.'}
         </p>
       </div>
     </div>

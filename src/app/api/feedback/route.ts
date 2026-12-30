@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
       comment
     } = body;
 
-    const name = String(traveler_name || user?.name || '').trim();
+    const name = user ? user.name : String(traveler_name || '').trim();
     const trip = String(trip_name || '').trim();
     const text = String(comment || '').trim();
     const numRating = Number(rating);
