@@ -8,6 +8,8 @@ export interface IUser extends Document {
   role: 'traveler' | 'admin';
   preferred_language: 'en' | 'bn';
   created_at: Date;
+  last_login_at?: Date | null;
+  login_count?: number;
 }
 
 const UserSchema = new Schema<IUser>({
@@ -17,7 +19,9 @@ const UserSchema = new Schema<IUser>({
   password: { type: String, required: true },
   role: { type: String, enum: ['traveler', 'admin'], default: 'traveler' },
   preferred_language: { type: String, enum: ['en', 'bn'], default: 'en' },
-  created_at: { type: Date, default: Date.now }
+  created_at: { type: Date, default: Date.now },
+  last_login_at: { type: Date, default: null },
+  login_count: { type: Number, default: 0 }
 });
 
 export default mongoose.models.User || mongoose.model<IUser>('User', UserSchema);

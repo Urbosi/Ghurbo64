@@ -10,6 +10,8 @@ export interface User {
   role: Role;
   preferred_language: Language;
   created_at?: string;
+  last_login_at?: string | null;
+  login_count?: number;
 }
 
 export interface District {

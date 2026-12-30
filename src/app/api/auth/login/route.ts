@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { findUserByEmail, promoteUserToAdmin } from '@/lib/dataService';
+import { findUserByEmail, promoteUserToAdmin, recordUserLogin } from '@/lib/dataService';
 import { comparePassword, signToken } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
@@ -27,6 +27,10 @@ export async function POST(request: NextRequest) {
       const promoted = await promoteUserToAdmin(cleanEmail);
       if (promoted) user = promoted;
     }
+
+    // Track last login timestamp and login count so Admin can see logged-in members
+    const updatedUser = await recordUserLogin(cleanEmail);
+    if (updatedUser) user = updatedUser;
 
     const token = signToken(user);
     const { password: _, ...userWithoutPassword } = user;

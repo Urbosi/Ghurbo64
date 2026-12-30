@@ -16,7 +16,8 @@ import {
   Check,
   X,
   Star,
-  Lock
+  Lock,
+  RefreshCw
 } from 'lucide-react';
 
 export default function AdminPage() {
@@ -29,6 +30,20 @@ export default function AdminPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [refreshingUsers, setRefreshingUsers] = useState(false);
+
+  const handleRefreshUsers = async () => {
+    setRefreshingUsers(true);
+    try {
+      const res = await fetch('/api/admin/users', { cache: 'no-store' });
+      const data = await res.json();
+      if (data.users) setUsers(data.users);
+    } catch (err) {
+      console.error('Refresh users error:', err);
+    } finally {
+      setRefreshingUsers(false);
+    }
+  };
 
   // New Destination Form modal state
   const [showAddModal, setShowAddModal] = useState(false);
@@ -253,9 +268,12 @@ export default function AdminPage() {
           </div>
         </div>
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl shadow-sm">
-          <div className="text-xs text-zinc-500">System Users</div>
+          <div className="text-xs text-zinc-500">Registered Members</div>
           <div className="text-2xl font-black text-purple-500 mt-1">
             {users.length}
+          </div>
+          <div className="text-[10px] text-zinc-400 mt-0.5">
+            {users.filter(u => Boolean(u.last_login_at)).length} signed in
           </div>
         </div>
       </div>
@@ -514,17 +532,37 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* TAB 3: Users */}
+      {/* TAB 3: Members / Followers */}
       {activeTab === 'users' && (
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-sm">
+          <div className="p-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                Registered Members &amp; Followers
+              </h3>
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Everyone who registers becomes a Member; last login updates automatically each time they sign in.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleRefreshUsers}
+              disabled={refreshingUsers}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 shrink-0"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshingUsers ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-zinc-50 dark:bg-zinc-800/80 text-zinc-500 font-semibold border-b border-zinc-200 dark:border-zinc-700">
                 <tr>
-                  <th className="p-3.5">User</th>
+                  <th className="p-3.5">Member</th>
                   <th className="p-3.5">Email</th>
                   <th className="p-3.5">Role</th>
-                  <th className="p-3.5">Language</th>
+                  <th className="p-3.5">Last Login</th>
+                  <th className="p-3.5 text-center">Logins</th>
                   <th className="p-3.5">Joined</th>
                   <th className="p-3.5 text-right">{t('action')}</th>
                 </tr>
@@ -549,11 +587,20 @@ export default function AdminPage() {
                             ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400'
                             : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
                         }`}>
-                          {u.role}
+                          {u.role === 'admin' ? 'Admin' : 'Member'}
                         </span>
                       </td>
-                      <td className="p-3.5 uppercase text-zinc-500">{u.preferred_language || 'en'}</td>
-                      <td className="p-3.5 text-zinc-400">{u.created_at ? new Date(u.created_at).toLocaleDateString() : 'Active'}</td>
+                      <td className="p-3.5 text-zinc-500 whitespace-nowrap">
+                        {u.last_login_at
+                          ? new Date(u.last_login_at).toLocaleString()
+                          : 'Not yet'}
+                      </td>
+                      <td className="p-3.5 text-center font-semibold text-zinc-700 dark:text-zinc-300">
+                        {u.login_count ?? 0}
+                      </td>
+                      <td className="p-3.5 text-zinc-400 whitespace-nowrap">
+                        {u.created_at ? new Date(u.created_at).toLocaleDateString() : 'Active'}
+                      </td>
                       <td className="p-3.5 text-right">
                         {!isSelf && (
                           <button

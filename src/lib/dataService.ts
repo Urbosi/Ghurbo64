@@ -234,6 +234,7 @@ export async function createUser(userData: {
   preferred_language?: 'en' | 'bn';
 }): Promise<User> {
   const normalizedEmail = userData.email.trim().toLowerCase();
+  const nowIso = new Date().toISOString();
   const newUser: User = {
     user_id: Date.now(),
     name: userData.name.trim(),
@@ -241,7 +242,9 @@ export async function createUser(userData: {
     password: userData.password,
     role: userData.role || 'traveler',
     preferred_language: userData.preferred_language || 'en',
-    created_at: new Date().toISOString()
+    created_at: nowIso,
+    last_login_at: nowIso,
+    login_count: 1
   };
 
   const { isConnected } = await connectToDatabase();
@@ -267,13 +270,56 @@ export async function getAllUsers(): Promise<User[]> {
   if (isConnected) {
     try {
       await ensureDataSeeded();
-      const docs = await UserModel.find().select('-password').lean();
+      const docs = await UserModel.find()
+        .select('-password')
+        .sort({ last_login_at: -1, created_at: -1 })
+        .lean();
       if (docs.length > 0) return docs as unknown as User[];
     } catch {}
   }
 
   memUsers = getSyncedMemUsers();
-  return memUsers.map(({ password, ...rest }) => rest as User);
+  return [...memUsers]
+    .sort((a, b) => {
+      const tA = new Date(a.last_login_at || a.created_at || 0).getTime() || 0;
+      const tB = new Date(b.last_login_at || b.created_at || 0).getTime() || 0;
+      return tB - tA;
+    })
+    .map(({ password, ...rest }) => rest as User);
+}
+
+export async function recordUserLogin(email: string): Promise<User | null> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail) return null;
+  const now = new Date();
+
+  const { isConnected } = await connectToDatabase();
+  if (isConnected) {
+    try {
+      const doc = await UserModel.findOneAndUpdate(
+        { email: normalizedEmail },
+        { $set: { last_login_at: now }, $inc: { login_count: 1 } },
+        { new: true }
+      ).lean();
+      if (doc) return doc as unknown as User;
+    } catch (err) {
+      console.error('MongoDB recordUserLogin failed:', err instanceof Error ? err.message : err);
+    }
+  }
+
+  memUsers = getSyncedMemUsers();
+  const idx = memUsers.findIndex(u => u.email.trim().toLowerCase() === normalizedEmail);
+  if (idx >= 0) {
+    memUsers[idx] = {
+      ...memUsers[idx],
+      last_login_at: now.toISOString(),
+      login_count: (memUsers[idx].login_count || 0) + 1
+    };
+    global.__ghurbo64MemUsers = memUsers;
+    writeLocalStore({ users: memUsers });
+    return memUsers[idx];
+  }
+  return null;
 }
 
 export async function deleteUser(userId: number): Promise<boolean> {
