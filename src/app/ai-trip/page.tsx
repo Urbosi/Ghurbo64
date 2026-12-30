@@ -129,7 +129,7 @@ function AITripContent() {
   const initialPref = searchParams.get('preference') || '';
 
   const { language, t } = useLanguage();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, isAdmin } = useAuth();
   const isBn = language === 'bn';
 
   // Only signed-up / logged-in members persist history across page refreshes
@@ -179,7 +179,25 @@ function AITripContent() {
     "Tetulia & Panchagarh (Kanchenjunga)"
   ];
 
-  const STARTER_PROMPTS = isBn
+  const STARTER_PROMPTS = isAdmin
+    ? isBn
+      ? [
+          '৳৫,০০০-এর মধ্যে লো-বাজেট ট্রিপ সাজাও',
+          'Ghurbo64-এ কীভাবে আরও মেম্বার বাড়াবো?',
+          'কোন জেলাগুলোতে এখনো স্পট নেই?',
+          'রিভিউ ও ফিডব্যাক বিশ্লেষণ করো',
+          'ফেসবুক প্রোমো পোস্ট লেখো (EN ও বাংলা)',
+          'নতুন একটি হিডেন জেম স্পটের ড্রাফট দাও'
+        ]
+      : [
+          'Arrange a low-budget trip under ৳5,000',
+          'How can I get more registered members?',
+          'Which districts are missing destinations?',
+          'Analyze our reviews & feedback',
+          'Write a Facebook promo post (EN & Bangla)',
+          'Draft a unique hidden gem place to add'
+        ]
+    : isBn
     ? [
         'হাই! আজকে কোথায় ঘুরতে যাওয়া যায়?',
         '১০,০০০ টাকার মধ্যে বাজেট ট্রিপ দেখাও',
@@ -350,6 +368,36 @@ function AITripContent() {
     setSending(true);
 
     try {
+      const isAdminQuery =
+        isAdmin &&
+        /(member|grow|more user|follower|marketing|promote|missing district|district gap|review|feedback|sentiment|promo|facebook|tiktok|instagram|caption|draft|hidden gem|add new place|low[- ]budget|৳\s*5,?000|5000|overview|মেম্বার|ইউজার|কোন জেলা|রিভিউ|ফিডব্যাক|ফেসবুক|প্রোমো|ড্রাফট|হিডেন|লো-বাজেট)/i.test(
+          trimmed
+        );
+
+      if (isAdminQuery) {
+        const res = await fetch('/api/admin/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: trimmed,
+            history: messages.map((m) => ({ role: m.role, content: m.content }))
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.reply) {
+          const assistantMsg: AIChatMessage = {
+            id: `adm_${Date.now()}`,
+            role: 'assistant',
+            content: data.reply,
+            type: 'chat',
+            suggestions: Array.isArray(data.suggestions) ? data.suggestions : [],
+            timestamp: new Date().toISOString()
+          };
+          setMessages((prev) => [...prev, assistantMsg]);
+          return;
+        }
+      }
+
       const res = await fetch('/api/ai-trip', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -934,12 +982,20 @@ function AITripContent() {
                     <span>{greetingText || 'Welcome.'}</span>
                   </div>
                   <h1 className="text-2xl sm:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">
-                    {isBn
+                    {isAdmin
+                      ? isBn
+                        ? 'Ghurbo64 অ্যাডমিন AI অ্যাসিস্ট্যান্ট'
+                        : 'Ghurbo64 Admin AI Assistant'
+                      : isBn
                       ? 'Ghurbo64-এ আপনাকে শান্ত স্বাগতম'
                       : 'Where would you like to wander with Ghurbo64?'}
                   </h1>
                   <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
-                    {isBn
+                    {isAdmin
+                      ? isBn
+                        ? 'লো-বাজেট ট্রিপ সাজান, মেম্বার বাড়ানোর কৌশল জানুন, মিসিং জেলা খুঁজুন ও প্রোমো পোস্ট তৈরি করুন।'
+                        : 'Plan low-budget trips, grow registered members, spot missing districts, analyze reviews, and draft promo posts using live data.'
+                      : isBn
                       ? 'তাড়াহুড়ো নেই—আপনার পছন্দের জায়গা, বাজেট বা ভ্রমণ পরিকল্পনা নিয়ে নিচে লিখুন।'
                       : 'Take your time — explore ideas across 64 districts of Bangladesh at your own pace.'}
                   </p>
