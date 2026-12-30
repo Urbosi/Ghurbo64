@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { findUserByEmail } from '@/lib/dataService';
+import { findUserByEmail, promoteUserToAdmin } from '@/lib/dataService';
 import { comparePassword, signToken } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
     }
 
-    const user = await findUserByEmail(cleanEmail);
+    let user = await findUserByEmail(cleanEmail);
     if (!user) {
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
     }
@@ -19,6 +19,13 @@ export async function POST(request: NextRequest) {
     const isMatch = await comparePassword(password, user.password || '');
     if (!isMatch) {
       return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+    }
+
+    // If this verified account matches the owner's ADMIN_EMAIL env var, ensure it has admin role
+    const configuredAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    if (configuredAdminEmail && cleanEmail === configuredAdminEmail && user.role !== 'admin') {
+      const promoted = await promoteUserToAdmin(cleanEmail);
+      if (promoted) user = promoted;
     }
 
     const token = signToken(user);

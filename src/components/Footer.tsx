@@ -128,12 +128,19 @@ export default function Footer() {
             <p className="text-xs text-zinc-400 leading-relaxed mb-3">
               Designed following system diagrams: Next.js App Router, MongoDB, NextAuth/JWT, LLM AI Integration, and Leaflet OpenStreetMap.
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/admin/login"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-xs text-rose-200 transition-colors"
+              >
+                <Shield className="w-3.5 h-3.5 text-rose-400" />
+                <span>Admin Login</span>
+              </Link>
               <Link
                 href="/admin"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200 transition-colors"
               >
-                <Shield className="w-3.5 h-3.5 text-rose-400" />
+                <Shield className="w-3.5 h-3.5 text-zinc-400" />
                 <span>Admin Dashboard</span>
               </Link>
             </div>

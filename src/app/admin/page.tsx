@@ -197,10 +197,10 @@ export default function AdminPage() {
           {t('admin_locked_desc')}
         </p>
         <Link
-          href="/login"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md transition-colors"
+          href="/admin/login"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md transition-colors"
         >
-          {t('nav_login')}
+          Admin Login
         </Link>
       </div>
     );

@@ -293,6 +293,35 @@ export async function deleteUser(userId: number): Promise<boolean> {
   return true;
 }
 
+export async function promoteUserToAdmin(email: string): Promise<User | null> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail) return null;
+
+  const { isConnected } = await connectToDatabase();
+  if (isConnected) {
+    try {
+      const doc = await UserModel.findOneAndUpdate(
+        { email: normalizedEmail },
+        { $set: { role: 'admin' } },
+        { new: true }
+      ).lean();
+      if (doc) return doc as unknown as User;
+    } catch (err) {
+      console.error('MongoDB promoteUserToAdmin failed:', err instanceof Error ? err.message : err);
+    }
+  }
+
+  memUsers = getSyncedMemUsers();
+  const idx = memUsers.findIndex(u => u.email.trim().toLowerCase() === normalizedEmail);
+  if (idx >= 0) {
+    memUsers[idx] = { ...memUsers[idx], role: 'admin' };
+    global.__ghurbo64MemUsers = memUsers;
+    writeLocalStore({ users: memUsers });
+    return memUsers[idx];
+  }
+  return null;
+}
+
 // =================== REVIEWS ===================
 export async function getReviews(destinationId?: number): Promise<Review[]> {
   const { isConnected } = await connectToDatabase();

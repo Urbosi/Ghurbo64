@@ -21,12 +21,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Email already registered' }, { status: 409 });
     }
 
+    const configuredAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const isOwnerAdmin = Boolean(configuredAdminEmail && cleanEmail === configuredAdminEmail);
+
     const hashedPassword = await hashPassword(password);
     const newUser = await createUser({
       name: cleanName,
       email: cleanEmail,
       password: hashedPassword,
-      role: 'traveler',
+      role: isOwnerAdmin ? 'admin' : 'traveler',
       preferred_language: 'en'
     });
 
