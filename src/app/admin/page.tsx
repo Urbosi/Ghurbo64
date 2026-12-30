@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -32,6 +32,14 @@ export default function AdminPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [memberSearch, setMemberSearch] = useState('');
   const [refreshingUsers, setRefreshingUsers] = useState(false);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+
+  const openSection = (tab: 'destinations' | 'reviews' | 'feedback' | 'users') => {
+    setActiveTab(tab);
+    requestAnimationFrame(() => {
+      contentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const handleRefreshUsers = async () => {
     setRefreshingUsers(true);
@@ -184,6 +192,7 @@ export default function AdminPage() {
       if (res.ok && data.destination) {
         setDestinations([data.destination, ...destinations]);
         setShowAddModal(false);
+        setActiveTab('destinations');
         setNewDestName('');
         setNewDestNameBn('');
         setNewDesc('');
@@ -240,53 +249,120 @@ export default function AdminPage() {
         </div>
 
         <button
+          type="button"
           onClick={() => setShowAddModal(true)}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>{t('add_destination')}</span>
+          <span>Add New Place</span>
         </button>
       </div>
 
-      {/* KPI Stats Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl shadow-sm">
-          <div className="text-xs text-zinc-500">Total Destinations</div>
-          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
-            {destinations.length}
-          </div>
-        </div>
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl shadow-sm">
-          <div className="text-xs text-zinc-500">Districts Configured</div>
-          <div className="text-2xl font-black text-teal-500 mt-1">
-            {districts.length} / 64
-          </div>
-        </div>
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl shadow-sm">
-          <div className="text-xs text-zinc-500">Traveler Reviews</div>
-          <div className="text-2xl font-black text-amber-500 mt-1">
-            {reviews.length}
-          </div>
-        </div>
+      {/* KPI Quick-Action Cards (click any card to open that section) */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <button
           type="button"
-          onClick={() => setActiveTab('users')}
-          className="text-left bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-purple-400 p-4 rounded-2xl shadow-sm transition-colors"
+          onClick={() => openSection('users')}
+          className={`text-left bg-white dark:bg-zinc-900 border-2 p-4 rounded-2xl shadow-sm transition-all cursor-pointer ${
+            activeTab === 'users'
+              ? 'border-purple-500 ring-2 ring-purple-500/20'
+              : 'border-zinc-200 dark:border-zinc-800 hover:border-purple-400'
+          }`}
         >
-          <div className="text-xs text-zinc-500">Registered Members</div>
+          <div className="text-xs font-medium text-zinc-500 flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-purple-500" />
+            <span>Registered People</span>
+          </div>
           <div className="text-2xl font-black text-purple-500 mt-1">
             {users.length}
           </div>
           <div className="text-[10px] text-zinc-400 mt-0.5">
-            {users.filter(u => Boolean(u.last_login_at)).length} signed in • View all
+            {users.filter(u => Boolean(u.last_login_at)).length} signed in • Click to view
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openSection('destinations')}
+          className={`text-left bg-white dark:bg-zinc-900 border-2 p-4 rounded-2xl shadow-sm transition-all cursor-pointer ${
+            activeTab === 'destinations'
+              ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+              : 'border-zinc-200 dark:border-zinc-800 hover:border-emerald-400'
+          }`}
+        >
+          <div className="text-xs font-medium text-zinc-500 flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-emerald-500" />
+            <span>Destinations</span>
+          </div>
+          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+            {destinations.length}
+          </div>
+          <div className="text-[10px] text-zinc-400 mt-0.5">
+            {districts.length}/64 districts • Click to view
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openSection('reviews')}
+          className={`text-left bg-white dark:bg-zinc-900 border-2 p-4 rounded-2xl shadow-sm transition-all cursor-pointer ${
+            activeTab === 'reviews'
+              ? 'border-amber-500 ring-2 ring-amber-500/20'
+              : 'border-zinc-200 dark:border-zinc-800 hover:border-amber-400'
+          }`}
+        >
+          <div className="text-xs font-medium text-zinc-500 flex items-center gap-1.5">
+            <MessageSquare className="w-3.5 h-3.5 text-amber-500" />
+            <span>Traveler Reviews</span>
+          </div>
+          <div className="text-2xl font-black text-amber-500 mt-1">
+            {reviews.length}
+          </div>
+          <div className="text-[10px] text-zinc-400 mt-0.5">
+            Click to view &amp; moderate
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openSection('feedback')}
+          className={`text-left bg-white dark:bg-zinc-900 border-2 p-4 rounded-2xl shadow-sm transition-all cursor-pointer ${
+            activeTab === 'feedback'
+              ? 'border-teal-500 ring-2 ring-teal-500/20'
+              : 'border-zinc-200 dark:border-zinc-800 hover:border-teal-400'
+          }`}
+        >
+          <div className="text-xs font-medium text-zinc-500 flex items-center gap-1.5">
+            <MessageSquareHeart className="w-3.5 h-3.5 text-teal-500" />
+            <span>Feedback</span>
+          </div>
+          <div className="text-2xl font-black text-teal-500 mt-1">
+            {feedbacks.length}
+          </div>
+          <div className="text-[10px] text-zinc-400 mt-0.5">
+            Click to view feedback
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowAddModal(true)}
+          className="col-span-2 lg:col-span-1 text-left bg-emerald-50 dark:bg-emerald-950/30 border-2 border-dashed border-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 p-4 rounded-2xl shadow-sm transition-all cursor-pointer flex flex-col justify-between"
+        >
+          <div className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+            <Plus className="w-4 h-4" />
+            <span>Add New Place</span>
+          </div>
+          <div className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80 mt-2">
+            Publish a new destination to Ghurbo64
           </div>
         </button>
       </div>
 
       {/* Admin Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2 overflow-x-auto">
+      <div ref={contentRef} className="scroll-mt-20 flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2 overflow-x-auto">
         <button
-          onClick={() => setActiveTab('users')}
+          onClick={() => openSection('users')}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'users'
               ? 'bg-emerald-600 text-white shadow-sm'
@@ -294,11 +370,11 @@ export default function AdminPage() {
           }`}
         >
           <Users className="w-3.5 h-3.5" />
-          <span>Members ({users.length})</span>
+          <span>Registered People ({users.length})</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('destinations')}
+          onClick={() => openSection('destinations')}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'destinations'
               ? 'bg-emerald-600 text-white shadow-sm'
@@ -306,11 +382,11 @@ export default function AdminPage() {
           }`}
         >
           <MapPin className="w-3.5 h-3.5" />
-          <span>{t('manage_destinations')} ({destinations.length})</span>
+          <span>Destinations ({destinations.length})</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('reviews')}
+          onClick={() => openSection('reviews')}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'reviews'
               ? 'bg-emerald-600 text-white shadow-sm'
@@ -318,11 +394,11 @@ export default function AdminPage() {
           }`}
         >
           <MessageSquare className="w-3.5 h-3.5" />
-          <span>{t('moderate_reviews')} ({reviews.length})</span>
+          <span>Reviews ({reviews.length})</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('feedback')}
+          onClick={() => openSection('feedback')}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'feedback'
               ? 'bg-emerald-600 text-white shadow-sm'
@@ -330,7 +406,7 @@ export default function AdminPage() {
           }`}
         >
           <MessageSquareHeart className="w-3.5 h-3.5" />
-          <span>Traveler Feedback ({feedbacks.length})</span>
+          <span>Feedback ({feedbacks.length})</span>
         </button>
       </div>
 
