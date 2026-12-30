@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server';
 import { User } from '../types';
 import { findUserByEmail } from './dataService';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'tripnest_bangladesh_secret_key_2026';
+const JWT_SECRET = process.env.JWT_SECRET || 'ghurbo64_bangladesh_secret_key_2026';
 
 export async function hashPassword(plain: string): Promise<string> {
   return await bcrypt.hash(plain, 10);
@@ -42,7 +42,7 @@ export function verifyToken(token: string): any {
 }
 
 export async function getAuthUser(request: NextRequest): Promise<User | null> {
-  const token = request.cookies.get('tripnest_token')?.value ||
+  const token = request.cookies.get('ghurbo64_token')?.value ||
                 request.headers.get('authorization')?.replace('Bearer ', '');
 
   if (!token) return null;

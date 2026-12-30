@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 export async function POST() {
   const response = NextResponse.json({ message: 'Logged out successfully' });
   response.cookies.set({
-    name: 'tripnest_token',
+    name: 'ghurbo64_token',
     value: '',
     httpOnly: true,
     path: '/',

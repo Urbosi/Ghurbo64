@@ -708,8 +708,8 @@ export default function HomePage() {
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 {isBn
-                  ? 'ট্রিপনেস্ট-এর পরিকল্পনা অনুযায়ী ভ্রমণ করা পর্যটকদের বাস্তব অভিজ্ঞতা—সবার জন্য উন্মুক্ত।'
-                  : 'Real stories shared by travelers who followed TripNest trips—visible to every visitor.'}
+                  ? 'Ghurbo64-এর পরিকল্পনা অনুযায়ী ভ্রমণ করা পর্যটকদের বাস্তব অভিজ্ঞতা—সবার জন্য উন্মুক্ত।'
+                  : 'Real stories shared by travelers who followed Ghurbo64 trips—visible to every visitor.'}
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">

@@ -6,7 +6,7 @@ $RepoPath = Split-Path -Parent $PSScriptRoot
 Set-Location -Path $RepoPath
 
 Write-Host "=============================================" -ForegroundColor Cyan
-Write-Host "  TripNest GitHub Auto-Sync Watcher" -ForegroundColor Cyan
+Write-Host "  Ghurbo64 GitHub Auto-Sync Watcher" -ForegroundColor Cyan
 Write-Host "  Watching: $RepoPath" -ForegroundColor Gray
 Write-Host "  Remote  : origin (branch: main)" -ForegroundColor Gray
 Write-Host "  Press Ctrl+C to stop watching." -ForegroundColor Gray
@@ -18,7 +18,7 @@ if (-not (Test-Path (Join-Path $RepoPath ".git"))) {
     exit 1
 }
 
-$IgnorePattern = '\\(\.git|node_modules|\.next|out|build|\.tripnest-data)\\|(^|\\)\.env($|\.)|\.(tmp|swp|lock~)$'
+$IgnorePattern = '\\(\.git|node_modules|\.next|out|build|\.ghurbo64-data)\\|(^|\\)\.env($|\.)|\.(tmp|swp|lock~)$'
 $Script:PendingSync = $false
 $Script:LastEventTime = Get-Date
 

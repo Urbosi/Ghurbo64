@@ -18,7 +18,7 @@ export default function Footer() {
               <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
                 <Compass className="w-5 h-5" />
               </div>
-              <span className="text-xl font-bold text-white">TripNest</span>
+              <span className="text-xl font-bold text-white">Ghurbo64</span>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">
               {language === 'bn'
@@ -141,7 +141,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 pt-6 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500">
-          <p>© 2026 TripNest Bangladesh. Built for travelers, explorers and tourism enthusiasts.</p>
+          <p>© 2026 Ghurbo64 Bangladesh. Built for travelers, explorers and tourism enthusiasts.</p>
           <div className="flex items-center gap-4 mt-2 sm:mt-0">
             <span>Next.js 16</span>
             <span>•</span>

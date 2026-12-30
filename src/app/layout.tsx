@@ -7,7 +7,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'TripNest - Explore Bangladesh Across 64 Districts',
+  title: 'Ghurbo64 - Explore Bangladesh Across 64 Districts',
   description: 'AI-powered Bangladesh tourism platform covering 64 districts, custom travel budget planner, destination discovery, and verified traveler reviews.',
 };
 

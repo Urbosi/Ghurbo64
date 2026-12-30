@@ -134,7 +134,7 @@ function AITripContent() {
 
   // Only signed-up / logged-in members persist history across page refreshes
   const memberStorageKey = user?.email
-    ? `tripnest_ai_history_${user.email.toLowerCase()}`
+    ? `ghurbo64_ai_history_${user.email.toLowerCase()}`
     : null;
 
   // Chat state
@@ -187,7 +187,7 @@ function AITripContent() {
         'বাংলাদেশের সেরা সমুদ্র সৈকত কোনটি?'
       ]
     : [
-        'Hi! Where should I go with TripNest?',
+        'Hi! Where should I go with Ghurbo64?',
         'Best budget trips under ৳10,000',
         "Plan a 3-day Cox's Bazar trip for 2",
         'Best season to visit Sajek Valley?'
@@ -401,7 +401,7 @@ function AITripContent() {
           role: 'assistant',
           content: isBn
             ? 'দুঃখিত, সংযোগে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
-            : 'Sorry, something went wrong connecting to TripNest AI. Please try again.',
+            : 'Sorry, something went wrong connecting to Ghurbo64 AI. Please try again.',
           type: 'chat',
           timestamp: new Date().toISOString()
         }
@@ -596,7 +596,7 @@ function AITripContent() {
 
   const handleCopyItinerary = async (msgId: string, itinerary: GeneratedItinerary) => {
     const lines = [
-      `TripNest AI Itinerary: ${itinerary.summary}`,
+      `Ghurbo64 AI Itinerary: ${itinerary.summary}`,
       '',
       ...itinerary.days.map(
         (d) =>
@@ -889,7 +889,7 @@ function AITripContent() {
             </button>
 
             <div className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
-              {activeConversation ? activeConversation.title : (isBn ? 'TripNest AI চ্যাট' : 'TripNest AI Assistant')}
+              {activeConversation ? activeConversation.title : (isBn ? 'Ghurbo64 AI চ্যাট' : 'Ghurbo64 AI Assistant')}
             </div>
           </div>
 
@@ -935,8 +935,8 @@ function AITripContent() {
                   </div>
                   <h1 className="text-2xl sm:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">
                     {isBn
-                      ? 'TripNest-এ আপনাকে শান্ত স্বাগতম'
-                      : 'Where would you like to wander with TripNest?'}
+                      ? 'Ghurbo64-এ আপনাকে শান্ত স্বাগতম'
+                      : 'Where would you like to wander with Ghurbo64?'}
                   </h1>
                   <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
                     {isBn
@@ -985,7 +985,7 @@ function AITripContent() {
                         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl rounded-tl-sm px-4 py-3.5 shadow-sm space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                              TripNest AI
+                              Ghurbo64 AI
                             </span>
                             {msg.powered_by && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-semibold">
@@ -1128,7 +1128,7 @@ function AITripContent() {
                   <Sparkles className="w-4 h-4 animate-spin" />
                 </div>
                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl rounded-tl-sm px-4 py-3 text-xs text-zinc-500 flex items-center gap-2">
-                  <span>{isBn ? 'TripNest AI চিন্তা করছে...' : 'TripNest AI is thinking...'}</span>
+                  <span>{isBn ? 'Ghurbo64 AI চিন্তা করছে...' : 'Ghurbo64 AI is thinking...'}</span>
                   <span className="flex gap-1">
                     <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce" />
                     <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce [animation-delay:150ms]" />
@@ -1258,7 +1258,7 @@ function AITripContent() {
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder=""
-                aria-label="Message TripNest AI"
+                aria-label="Message Ghurbo64 AI"
                 className="flex-1 bg-transparent text-xs sm:text-sm text-zinc-800 dark:text-zinc-100 focus:outline-none py-1.5"
               />
               {inputText && (
@@ -1289,7 +1289,7 @@ function AITripContent() {
 
 export default function AITripPage() {
   return (
-    <Suspense fallback={<div className="p-12 text-center text-sm text-zinc-500">Loading TripNest AI...</div>}>
+    <Suspense fallback={<div className="p-12 text-center text-sm text-zinc-500">Loading Ghurbo64 AI...</div>}>
       <AITripContent />
     </Suspense>
   );

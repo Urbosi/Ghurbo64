@@ -1,6 +1,6 @@
 export const translations = {
   en: {
-    brand: "TripNest",
+    brand: "Ghurbo64",
     tagline: "Explore Bangladesh Across 64 Districts",
     nav_home: "Home",
     nav_districts: "64 Districts",
@@ -83,7 +83,7 @@ export const translations = {
     copy_summary: "Copy Shareable Summary",
     copied_msg: "Copied!",
 
-    admin_panel: "TripNest Admin Management Dashboard",
+    admin_panel: "Ghurbo64 Admin Management Dashboard",
     admin_sub: "Manage destinations, moderate traveler reviews, and monitor registered users.",
     manage_destinations: "Manage Destinations",
     moderate_reviews: "Moderate Reviews",
@@ -96,9 +96,9 @@ export const translations = {
     admin_locked_title: "Administrator Access Required",
     admin_locked_desc: "Please sign in with an Administrator account to manage destinations, moderate reviews, or view users.",
 
-    login_title: "Sign in to TripNest",
+    login_title: "Sign in to Ghurbo64",
     login_subtitle: "Access your saved trips, favorites, reviews and personalized plans",
-    register_title: "Join TripNest",
+    register_title: "Join Ghurbo64",
     register_subtitle: "Start your journey across 64 districts of Bangladesh",
     email_label: "Email Address",
     password_label: "Password",
@@ -109,7 +109,7 @@ export const translations = {
     language_switch: "বাংলা"
   },
   bn: {
-    brand: "ট্রিপনেস্ট",
+    brand: "Ghurbo64",
     tagline: "৬৪ জেলা জুড়ে বাংলাদেশ ভ্রমণ",
     nav_home: "নীড়পাতা",
     nav_districts: "৬৪ জেলা",
@@ -192,7 +192,7 @@ export const translations = {
     copy_summary: "সারাংশ কপি করুন",
     copied_msg: "কপি হয়েছে!",
 
-    admin_panel: "ট্রিপনেস্ট অ্যাডমিন ড্যাশবোর্ড",
+    admin_panel: "Ghurbo64 অ্যাডমিন ড্যাশবোর্ড",
     admin_sub: "দর্শনীয় স্থান যুক্ত করুন, পর্যটকদের রিভিউ যাচাই করুন এবং ব্যবহারকারী ব্যবস্থাপনা করুন।",
     manage_destinations: "দর্শনীয় স্থান ব্যবস্থাপনা",
     moderate_reviews: "রিভিউ মডারেশন",
@@ -205,7 +205,7 @@ export const translations = {
     admin_locked_title: "অ্যাডমিন অনুমোদন প্রয়োজন",
     admin_locked_desc: "দর্শনীয় স্থান পরিচালনা ও রিভিউ অনুমোদনের জন্য অনুগ্রহ করে অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।",
 
-    login_title: "ট্রিপনেস্টে লগইন করুন",
+    login_title: "Ghurbo64-এ লগইন করুন",
     login_subtitle: "আপনার সংরক্ষিত ভ্রমণ, প্রিয় তালিকা এবং রিভিউ অ্যাক্সেস করুন",
     register_title: "নতুন অ্যাকাউন্ট খুলুন",
     register_subtitle: "বাংলাদেশের ৬৪ জেলা অন্বেষণে আপনার যাত্রা শুরু করুন",

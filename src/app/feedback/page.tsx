@@ -67,7 +67,7 @@ export default function FeedbackPage() {
   useEffect(() => {
     loadData();
     try {
-      const stored = localStorage.getItem('tripnest_helpful_fb');
+      const stored = localStorage.getItem('ghurbo64_helpful_fb');
       if (stored) setLikedIds(JSON.parse(stored));
     } catch {}
   }, []);
@@ -112,7 +112,7 @@ export default function FeedbackPage() {
         const nextLiked = [...likedIds, feedbackId];
         setLikedIds(nextLiked);
         try {
-          localStorage.setItem('tripnest_helpful_fb', JSON.stringify(nextLiked));
+          localStorage.setItem('ghurbo64_helpful_fb', JSON.stringify(nextLiked));
         } catch {}
       }
     } catch {}
@@ -158,8 +158,8 @@ export default function FeedbackPage() {
             </h1>
             <p className="text-xs sm:text-sm text-zinc-300 max-w-xl leading-relaxed">
               {isBn
-                ? 'ট্রিপনেস্ট-এর পরিকল্পনা অনুযায়ী যাঁরা ভ্রমণ করেছেন, তাঁদের বাস্তব অভিজ্ঞতা এখানে সবার জন্য উন্মুক্ত। আপনার ভ্রমণের মতামতও শেয়ার করুন!'
-                : 'Read real, dynamic feedback from travelers who explored Bangladesh using TripNest plans. Every review is instantly visible to all visitors—share yours below!'}
+                ? 'Ghurbo64-এর পরিকল্পনা অনুযায়ী যাঁরা ভ্রমণ করেছেন, তাঁদের বাস্তব অভিজ্ঞতা এখানে সবার জন্য উন্মুক্ত। আপনার ভ্রমণের মতামতও শেয়ার করুন!'
+                : 'Read real, dynamic feedback from travelers who explored Bangladesh using Ghurbo64 plans. Every review is instantly visible to all visitors—share yours below!'}
             </p>
             <div className="flex flex-wrap gap-3 pt-1 text-xs">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm">

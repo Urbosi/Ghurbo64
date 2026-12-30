@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     });
 
     response.cookies.set({
-      name: 'tripnest_token',
+      name: 'ghurbo64_token',
       value: token,
       httpOnly: true,
       path: '/',

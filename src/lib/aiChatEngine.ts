@@ -360,8 +360,8 @@ export function processChatMessage(
       type: 'chat',
       intent: 'greeting',
       reply: isBn
-        ? `${greeting} TripNest-এ আপনাকে শান্ত ও আন্তরিক স্বাগতম।\n\nনতুন কোনো ভ্রমণের ভাবনা কি মনে ঘুরছে? আজ আপনি কোন শান্ত প্রান্তর, পাহাড়, সমুদ্র বা ঐতিহাসিক জায়গায় যেতে চান—নিশ্চিন্তে বলুন, আমি পাশে আছি।`
-        : `${greeting} It's lovely to welcome you to TripNest.\n\nTake your time — where would you like to wander with TripNest? Whether you're looking for quiet coastal waves, misty hills, heritage stories, or a calm day-by-day plan, I'm here to help gently guide your journey.`,
+        ? `${greeting} Ghurbo64-এ আপনাকে শান্ত ও আন্তরিক স্বাগতম।\n\nনতুন কোনো ভ্রমণের ভাবনা কি মনে ঘুরছে? আজ আপনি কোন শান্ত প্রান্তর, পাহাড়, সমুদ্র বা ঐতিহাসিক জায়গায় যেতে চান—নিশ্চিন্তে বলুন, আমি পাশে আছি।`
+        : `${greeting} It's lovely to welcome you to Ghurbo64.\n\nTake your time — where would you like to wander with Ghurbo64? Whether you're looking for quiet coastal waves, misty hills, heritage stories, or a calm day-by-day plan, I'm here to help gently guide your journey.`,
       suggestions: isBn
         ? ['সেরা সমুদ্র সৈকত কোনটি?', '১০,০০০ টাকার মধ্যে বাজেট ট্রিপ', 'সাজেক ভ্যালি ৩ দিনের প্ল্যান', 'তুমি কী কী করতে পারো?']
         : ['Plan a 3-day Sajek trip', 'Best beaches in Bangladesh', 'Budget trips under ৳10,000', 'What can you help me with?']
@@ -383,13 +383,13 @@ export function processChatMessage(
   }
 
   // 3. IDENTITY / CAPABILITIES / HELP
-  if (/(who\s*(are|r)\s*(you|u)|what\s*can\s*you\s*do|what\s*do\s*you\s*do|help\b|about\s*tripnest|ki\s*korte\s*paro|তুমি\s*কে|কী\s*করতে\s*পারো|সাহায্য)/i.test(lower)) {
+  if (/(who\s*(are|r)\s*(you|u)|what\s*can\s*you\s*do|what\s*do\s*you\s*do|help\b|about\s*ghurbo64|ki\s*korte\s*paro|তুমি\s*কে|কী\s*করতে\s*পারো|সাহায্য)/i.test(lower)) {
     return {
       type: 'chat',
       intent: 'help',
       reply: isBn
-        ? `আমি **TripNest AI** — বাংলাদেশের ৬৪ জেলা ভ্রমণের জন্য তৈরি স্মার্ট সহকারী। আমি যা যা করতে পারি:\n\n• যেকোনো জেলা বা দর্শনীয় স্থানের **বিস্তারিত তথ্য, যাতায়াত, খাবার ও সেরা সময়** বলা\n• আপনার বাজেট অনুযায়ী **সেরা ও সাশ্রয়ী গন্তব্য** সাজেস্ট করা\n• **দিনভিত্তিক পূর্ণাঙ্গ ভ্রমণ সূচি (Itinerary)** তৈরি করা (যেমন: *"কক্সবাজারে ৩ দিনের প্ল্যান"*)\n• প্রতিটি চ্যাট বাম পাশের **হিস্ট্রি সাইডবারে** সংরক্ষণ করে রাখা\n\nবলুন, আজকে কীভাবে সাহায্য করব?`
-        : `I'm **TripNest AI**, your Bangladesh travel assistant covering all 64 districts! Here's what I can do for you:\n\n• **Chat & Q&A**: Ask about any destination, food, transport route, safety tips, or best season to visit\n• **Smart Discovery**: Find top beaches, hills, haors, heritage sites, or low-budget gems\n• **Full Trip Plans**: Ask *"Plan a 3-day Cox's Bazar trip for 2 under ৳20,000"* and I'll generate a day-by-day itinerary with stays, meals & costs\n• **Real Chat History**: Every conversation stays neatly organized in your sidebar (pin, rename, search, delete)\n\nWhat would you like to explore first?`,
+        ? `আমি **Ghurbo64 AI** — বাংলাদেশের ৬৪ জেলা ভ্রমণের জন্য তৈরি স্মার্ট সহকারী। আমি যা যা করতে পারি:\n\n• যেকোনো জেলা বা দর্শনীয় স্থানের **বিস্তারিত তথ্য, যাতায়াত, খাবার ও সেরা সময়** বলা\n• আপনার বাজেট অনুযায়ী **সেরা ও সাশ্রয়ী গন্তব্য** সাজেস্ট করা\n• **দিনভিত্তিক পূর্ণাঙ্গ ভ্রমণ সূচি (Itinerary)** তৈরি করা (যেমন: *"কক্সবাজারে ৩ দিনের প্ল্যান"*)\n• প্রতিটি চ্যাট বাম পাশের **হিস্ট্রি সাইডবারে** সংরক্ষণ করে রাখা\n\nবলুন, আজকে কীভাবে সাহায্য করব?`
+        : `I'm **Ghurbo64 AI**, your Bangladesh travel assistant covering all 64 districts! Here's what I can do for you:\n\n• **Chat & Q&A**: Ask about any destination, food, transport route, safety tips, or best season to visit\n• **Smart Discovery**: Find top beaches, hills, haors, heritage sites, or low-budget gems\n• **Full Trip Plans**: Ask *"Plan a 3-day Cox's Bazar trip for 2 under ৳20,000"* and I'll generate a day-by-day itinerary with stays, meals & costs\n• **Real Chat History**: Every conversation stays neatly organized in your sidebar (pin, rename, search, delete)\n\nWhat would you like to explore first?`,
       suggestions: isBn
         ? ['কক্সবাজার সম্পর্কে বলো', 'বাজেট ট্রিপ সাজেশন', 'সাজেক ৩ দিনের প্ল্যান তৈরি করো']
         : ["Tell me about Cox's Bazar", 'Best season for Tanguar Haor', "Plan a 4-day Bandarban trip"]
@@ -402,7 +402,7 @@ export function processChatMessage(
       type: 'chat',
       intent: 'thanks',
       reply: isBn
-        ? `আপনাকে অনেক ধন্যবাদ! 😊 TripNest-এর সাথে ভ্রমণের পরিকল্পনা করতে পেরে ভালো লাগছে।\n\nআরও কোনো প্রশ্ন থাকলে বা নতুন কোনো গন্তব্যের পরিকল্পনা করতে চাইলে নিঃসংকোচে বলুন। আর ভ্রমণ শেষে আমাদের **Feedback** পেজে আপনার অভিজ্ঞতা শেয়ার করতে ভুলবেন না!`
+        ? `আপনাকে অনেক ধন্যবাদ! 😊 Ghurbo64-এর সাথে ভ্রমণের পরিকল্পনা করতে পেরে ভালো লাগছে।\n\nআরও কোনো প্রশ্ন থাকলে বা নতুন কোনো গন্তব্যের পরিকল্পনা করতে চাইলে নিঃসংকোচে বলুন। আর ভ্রমণ শেষে আমাদের **Feedback** পেজে আপনার অভিজ্ঞতা শেয়ার করতে ভুলবেন না!`
         : `You're very welcome! 😊 Happy to help you plan your journey across Bangladesh.\n\nIs there anything else you'd like to ask — maybe local food, packing tips, or another destination? And once you travel, feel free to share your story on our **Feedback** page!`,
       suggestions: isBn
         ? ['প্যাকিং টিপস দাও', 'আরেকটি ট্রিপ প্ল্যান করো', 'বাজেট গাইড দেখাও']
@@ -417,7 +417,7 @@ export function processChatMessage(
       intent: 'goodbye',
       reply: isBn
         ? `বিদায়! আপনার পরবর্তী ভ্রমণ নিরাপদ ও আনন্দদায়ক হোক। 🌿 যখনই নতুন কোনো ভ্রমণ পরিকল্পনা করতে ইচ্ছে করবে, আমি এখানেই থাকব!`
-        : `Goodbye and safe travels! 🌿 Your chat history will be waiting right here whenever you're ready to plan your next Bangladesh adventure with TripNest.`,
+        : `Goodbye and safe travels! 🌿 Your chat history will be waiting right here whenever you're ready to plan your next Bangladesh adventure with Ghurbo64.`,
       suggestions: isBn
         ? ['নতুন গন্তব্য খুঁজো', 'সেরা দর্শনীয় স্থান']
         : ['Explore top spots', 'Plan a weekend trip']
@@ -584,8 +584,8 @@ export function processChatMessage(
       type: 'chat',
       intent: 'tips_qa',
       reply: isBn
-        ? `বাংলাদেশ ভ্রমণের গুরুত্বপূর্ণ টিপস ও প্রস্তুতি:\n\n• **পরিচয়পত্র:** পার্বত্য চট্টগ্রাম (সাজেক, বান্দরবান) ও সীমান্ত এলাকার জন্য মূল **NID/পাসপোর্ট** সাথে রাখুন।\n• **নগদ টাকা:** হাওর ও দুর্গম পাহাড়ি এলাকায় এটিএম সীমিত—পর্যাপ্ত নগদ BDT রাখুন।\n• **জরুরি সহায়তা:** ট্যুরিস্ট পুলিশ হটলাইন ও TripNest-এর প্রতিটি স্পট পেজে স্থানীয় জরুরি নম্বর দেওয়া আছে।\n• **প্যাকিং:** পাওয়ার ব্যাংক, প্রাথমিক ওষুধ, সানস্ক্রিন/রেইনকোট ও পরিবেশবান্ধব ব্যাগ নিন।\n\nআপনি কি পরিবারের সাথে, কাপল নাকি বন্ধুদের সাথে ভ্রমণ করছেন?`
-        : `Smart Bangladesh travel tips & checklist:\n\n• **ID Checkpoints:** Always carry your original **NID or Passport** for Hill Tracts (Sajek, Bandarban) and border spots.\n• **Cash Ready:** Remote haors and mountains have limited ATMs — keep sufficient BDT cash.\n• **Packing Essentials:** Power bank, oral saline/first-aid, weather-appropriate shoes, sunscreen, and a rain pouch during monsoon.\n• **Safety:** Respect local customs, avoid hiking after dusk without a local guide, and check each destination's Tourist Police contact on TripNest.\n\nAre you traveling solo, as a couple, with family, or with friends?`,
+        ? `বাংলাদেশ ভ্রমণের গুরুত্বপূর্ণ টিপস ও প্রস্তুতি:\n\n• **পরিচয়পত্র:** পার্বত্য চট্টগ্রাম (সাজেক, বান্দরবান) ও সীমান্ত এলাকার জন্য মূল **NID/পাসপোর্ট** সাথে রাখুন।\n• **নগদ টাকা:** হাওর ও দুর্গম পাহাড়ি এলাকায় এটিএম সীমিত—পর্যাপ্ত নগদ BDT রাখুন।\n• **জরুরি সহায়তা:** ট্যুরিস্ট পুলিশ হটলাইন ও Ghurbo64-এর প্রতিটি স্পট পেজে স্থানীয় জরুরি নম্বর দেওয়া আছে।\n• **প্যাকিং:** পাওয়ার ব্যাংক, প্রাথমিক ওষুধ, সানস্ক্রিন/রেইনকোট ও পরিবেশবান্ধব ব্যাগ নিন।\n\nআপনি কি পরিবারের সাথে, কাপল নাকি বন্ধুদের সাথে ভ্রমণ করছেন?`
+        : `Smart Bangladesh travel tips & checklist:\n\n• **ID Checkpoints:** Always carry your original **NID or Passport** for Hill Tracts (Sajek, Bandarban) and border spots.\n• **Cash Ready:** Remote haors and mountains have limited ATMs — keep sufficient BDT cash.\n• **Packing Essentials:** Power bank, oral saline/first-aid, weather-appropriate shoes, sunscreen, and a rain pouch during monsoon.\n• **Safety:** Respect local customs, avoid hiking after dusk without a local guide, and check each destination's Tourist Police contact on Ghurbo64.\n\nAre you traveling solo, as a couple, with family, or with friends?`,
       suggestions: isBn
         ? ['বন্ধুদের সাথে ৩ দিনের ট্রিপ', 'ফ্যামিলি ট্রিপ সাজেশন দাও']
         : ['Best family destinations', 'Romantic couple trip ideas', 'Top solo travel spots']

@@ -20,21 +20,21 @@ const _persisted = readLocalStore();
 
 declare global {
   // eslint-disable-next-line no-var
-  var __tripnestMemUsers: User[] | undefined;
+  var __ghurbo64MemUsers: User[] | undefined;
 }
 
 function getSyncedMemUsers(): User[] {
   const fromDisk = readLocalStore().users;
   if (Array.isArray(fromDisk) && fromDisk.length > 0) {
-    global.__tripnestMemUsers = fromDisk;
+    global.__ghurbo64MemUsers = fromDisk;
     return fromDisk;
   }
-  if (!global.__tripnestMemUsers) {
-    global.__tripnestMemUsers = Array.isArray(_persisted.users) && _persisted.users.length > 0
+  if (!global.__ghurbo64MemUsers) {
+    global.__ghurbo64MemUsers = Array.isArray(_persisted.users) && _persisted.users.length > 0
       ? _persisted.users
       : [...INITIAL_USERS];
   }
-  return global.__tripnestMemUsers;
+  return global.__ghurbo64MemUsers;
 }
 
 let memDistricts: District[] = [...BANGLADESH_DISTRICTS];
@@ -257,7 +257,7 @@ export async function createUser(userData: {
 
   memUsers = getSyncedMemUsers();
   memUsers = [...memUsers.filter(u => u.email.trim().toLowerCase() !== normalizedEmail), newUser];
-  global.__tripnestMemUsers = memUsers;
+  global.__ghurbo64MemUsers = memUsers;
   writeLocalStore({ users: memUsers });
   return newUser;
 }
@@ -797,7 +797,7 @@ export async function createFeedback(data: {
     feedback_id: Date.now(),
     user_id: data.user_id,
     traveler_name: data.traveler_name.trim() || 'Traveler',
-    trip_name: data.trip_name.trim() || 'TripNest Bangladesh Trip',
+    trip_name: data.trip_name.trim() || 'Ghurbo64 Bangladesh Trip',
     destination_id: data.destination_id ? Number(data.destination_id) : undefined,
     trip_type: data.trip_type || 'Friends',
     travel_date: data.travel_date || new Date().toISOString().split('T')[0],

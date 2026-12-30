@@ -153,7 +153,7 @@ function TripPlannerContent() {
 
   const handleCopySummary = () => {
     const stopsText = sequencedDestinations.map((d, idx) => `${idx + 1}. ${d.destination_name} (${d.district_name})`).join('\n');
-    const summary = `TripNest Plan: ${tripName}
+    const summary = `Ghurbo64 Plan: ${tripName}
 Dates: ${startDate} to ${endDate} | Travelers: ${travelers}
 Target Budget: BDT ${targetBudget.toLocaleString()}
 Estimated Total: BDT ${totalCalculatedExpense.toLocaleString()} (BDT ${perPersonCost.toLocaleString()}/person)

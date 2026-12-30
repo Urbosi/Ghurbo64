@@ -92,7 +92,7 @@ export default function LeafletCanvas({
 
       const customIcon = L.divIcon({
         html: iconHtml,
-        className: 'tripnest-leaflet-pin',
+        className: 'ghurbo64-leaflet-pin',
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2]
       });
@@ -113,7 +113,7 @@ export default function LeafletCanvas({
     // Render User's Live/Selected Origin Pin
     const userPinIcon = L.divIcon({
       html: `<div style="width:18px;height:18px;border-radius:9999px;background:#2563eb;border:3px solid #ffffff;box-shadow:0 0 0 6px rgba(37,99,235,0.28);"></div>`,
-      className: 'tripnest-user-pin',
+      className: 'ghurbo64-user-pin',
       iconSize: [18, 18],
       iconAnchor: [9, 9]
     });

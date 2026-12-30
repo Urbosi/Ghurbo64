@@ -65,7 +65,7 @@ async function generateChatWithGemini(params: {
     .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
     .join('\n');
 
-  const prompt = `You are TripNest AI, a gentle, calm, warm, and soothing travel companion for Bangladesh covering all 64 districts.
+  const prompt = `You are Ghurbo64 AI, a gentle, calm, warm, and soothing travel companion for Bangladesh covering all 64 districts.
 The current local greeting time is "${greeting}".
 ${isBn ? 'Reply in natural, gentle Bengali (বাংলা).' : 'Reply in soft, warm, graceful English.'}
 RULES:
@@ -130,7 +130,7 @@ async function generateItineraryWithGemini(params: {
       ? 'Write all text values in natural Bengali (বাংলা).'
       : 'Write all text values in clear, engaging English.';
 
-  const prompt = `You are TripNest AI, an expert Bangladesh travel planner covering all 64 districts.
+  const prompt = `You are Ghurbo64 AI, an expert Bangladesh travel planner covering all 64 districts.
 Create a realistic ${params.days}-day Bangladesh travel itinerary for ${params.travelers} traveler(s) with a total budget of BDT ${params.budget} focusing on "${params.preference}" and interests: "${params.interests}".
 ${langInstruction}
 Include real Bangladesh transport modes (bus/train/flight/Chander Gari/launch), authentic local dishes, realistic stays, and practical local tips (e.g., NID requirements, seasonal advice).
@@ -385,7 +385,7 @@ export async function POST(request: NextRequest) {
       // Keep title faithful to what the user ACTUALLY typed (e.g. "Hi", "Best beaches in Bangladesh")!
       convTitle = deriveConversationTitle(rawText);
 
-      // For greetings, always use our crisp time-of-day TripNest greeting; for other Q&A, optionally upgrade with Gemini
+      // For greetings, always use our crisp time-of-day Ghurbo64 greeting; for other Q&A, optionally upgrade with Gemini
       const geminiChat =
         engineResult.intent === 'greeting'
           ? null

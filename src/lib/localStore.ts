@@ -9,7 +9,7 @@ interface LocalStoreData {
   aiConversations?: AIConversation[];
 }
 
-const STORE_DIR = path.join(process.cwd(), '.tripnest-data');
+const STORE_DIR = path.join(process.cwd(), '.ghurbo64-data');
 const STORE_FILE = path.join(STORE_DIR, 'store.json');
 
 export function readLocalStore(): LocalStoreData {

@@ -24,11 +24,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrency] = useState<Currency>('BDT');
 
   useEffect(() => {
-    const saved = localStorage.getItem('tripnest_language') as Language;
+    const saved = localStorage.getItem('ghurbo64_language') as Language;
     if (saved && (saved === 'en' || saved === 'bn')) {
       setLanguageState(saved);
     }
-    const savedCurr = localStorage.getItem('tripnest_currency') as Currency;
+    const savedCurr = localStorage.getItem('ghurbo64_currency') as Currency;
     if (savedCurr && (savedCurr === 'BDT' || savedCurr === 'USD')) {
       setCurrency(savedCurr);
     }
@@ -36,7 +36,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem('tripnest_language', lang);
+    localStorage.setItem('ghurbo64_language', lang);
   };
 
   const toggleLanguage = () => {
@@ -47,7 +47,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const toggleCurrency = () => {
     const next = currency === 'BDT' ? 'USD' : 'BDT';
     setCurrency(next);
-    localStorage.setItem('tripnest_currency', next);
+    localStorage.setItem('ghurbo64_currency', next);
   };
 
   const formatPrice = (bdtAmount = 0): string => {

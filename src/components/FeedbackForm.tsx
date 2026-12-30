@@ -128,7 +128,7 @@ export default function FeedbackForm({ destinations = [], onSubmitted, compact =
       <div className="space-y-1">
         <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>{isBn ? 'ভ্রমণকারীর অভিজ্ঞতা' : 'Traveled With TripNest?'}</span>
+          <span>{isBn ? 'ভ্রমণকারীর অভিজ্ঞতা' : 'Traveled With Ghurbo64?'}</span>
         </div>
         <h2 className="text-lg sm:text-xl font-extrabold text-zinc-900 dark:text-zinc-100">
           {isBn ? 'আপনার ভ্রমণের মতামত শেয়ার করুন' : 'Share Your Trip Feedback'}

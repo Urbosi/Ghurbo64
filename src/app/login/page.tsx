@@ -35,7 +35,7 @@ export default function LoginPage() {
   const handleQuickDemo = async (role: 'traveler' | 'admin') => {
     setError('');
     setSubmitting(true);
-    const demoEmail = role === 'admin' ? 'admin@tripnest.com' : 'traveler@tripnest.com';
+    const demoEmail = role === 'admin' ? 'admin@ghurbo64.com' : 'traveler@ghurbo64.com';
     const demoPass = role === 'admin' ? 'admin123' : 'traveler123';
     setEmail(demoEmail);
     setPassword(demoPass);

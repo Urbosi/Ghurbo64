@@ -49,7 +49,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('tripnest_user_location');
+      const saved = localStorage.getItem('ghurbo64_user_location');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') {
@@ -95,7 +95,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     };
     setUserLocation(next);
     setLocationError(null);
-    localStorage.setItem('tripnest_user_location', JSON.stringify(next));
+    localStorage.setItem('ghurbo64_user_location', JSON.stringify(next));
   }, []);
 
   const detectMyLocation = useCallback(() => {
@@ -120,7 +120,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
           nearestDistrict: nearest?.district_name
         };
         setUserLocation(next);
-        localStorage.setItem('tripnest_user_location', JSON.stringify(next));
+        localStorage.setItem('ghurbo64_user_location', JSON.stringify(next));
         setDetecting(false);
       },
       (err) => {

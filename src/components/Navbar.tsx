@@ -57,7 +57,7 @@ export default function Navbar() {
             </div>
             <div>
               <span className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
-                TripNest
+                Ghurbo64
               </span>
               <span className="hidden sm:block text-[10px] text-zinc-500 dark:text-zinc-400 font-medium tracking-wider uppercase">
                 {language === 'bn' ? 'বাংলাদেশ ট্যুরিজম' : 'Bangladesh Travel'}

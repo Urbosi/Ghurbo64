@@ -7,7 +7,7 @@ export const INITIAL_USERS: User[] = [
     _id: "user_admin_001",
     user_id: 1,
     name: "Admin User",
-    email: "admin@tripnest.com",
+    email: "admin@ghurbo64.com",
     password: "$2b$10$HGyy6pTSM1HE5INr6fR5MeYRn7Z7RqafRD8dcEv5Zc42AOUr0rbJS", // admin123
     role: "admin",
     preferred_language: "en",
@@ -17,7 +17,7 @@ export const INITIAL_USERS: User[] = [
     _id: "user_traveler_002",
     user_id: 2,
     name: "Rahim Chowdhury",
-    email: "traveler@tripnest.com",
+    email: "traveler@ghurbo64.com",
     password: "$2b$10$YtKeX4VoeYaZfps6wEI8hOsOc3N5UT./Qil1Mo2B7ExAZs4o9HDfe", // traveler123
     role: "traveler",
     preferred_language: "en",
@@ -141,7 +141,7 @@ export const INITIAL_FEEDBACKS: Feedback[] = [
     trip_type: "Friends",
     travel_date: "2026-03-14",
     rating: 5,
-    comment: "Followed the TripNest 3-day AI itinerary with 4 friends. The Chander Gari timing, budget breakdown, and Konglak sunrise tip were spot-on! We actually saved BDT 2,500 compared to our rough plan.",
+    comment: "Followed the Ghurbo64 3-day AI itinerary with 4 friends. The Chander Gari timing, budget breakdown, and Konglak sunrise tip were spot-on! We actually saved BDT 2,500 compared to our rough plan.",
     helpful_count: 14,
     created_at: "2026-03-18T10:25:00Z",
     status: "approved"
@@ -156,7 +156,7 @@ export const INITIAL_FEEDBACKS: Feedback[] = [
     trip_type: "Family",
     travel_date: "2026-02-22",
     rating: 5,
-    comment: "My parents loved the Marine Drive schedule from TripNest. Not rushed at all, great seafood recommendations near Inani Beach, and the live weather widget helped us pick the best day for the boat cruise.",
+    comment: "My parents loved the Marine Drive schedule from Ghurbo64. Not rushed at all, great seafood recommendations near Inani Beach, and the live weather widget helped us pick the best day for the boat cruise.",
     helpful_count: 9,
     created_at: "2026-02-27T15:10:00Z",
     status: "approved"
