@@ -17,14 +17,16 @@ import {
   X,
   Star,
   Lock,
-  RefreshCw
+  RefreshCw,
+  Sparkles
 } from 'lucide-react';
+import AdminAICopilot from '@/components/AdminAICopilot';
 
 export default function AdminPage() {
   const { user: currentUser, loading: authLoading, isAdmin } = useAuth();
   const { t } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState<'destinations' | 'reviews' | 'feedback' | 'users'>('users');
+  const [activeTab, setActiveTab] = useState<'destinations' | 'reviews' | 'feedback' | 'users' | 'ai'>('users');
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -34,7 +36,7 @@ export default function AdminPage() {
   const [refreshingUsers, setRefreshingUsers] = useState(false);
   const contentRef = useRef<HTMLDivElement | null>(null);
 
-  const openSection = (tab: 'destinations' | 'reviews' | 'feedback' | 'users') => {
+  const openSection = (tab: 'destinations' | 'reviews' | 'feedback' | 'users' | 'ai') => {
     setActiveTab(tab);
     requestAnimationFrame(() => {
       contentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -259,7 +261,7 @@ export default function AdminPage() {
       </div>
 
       {/* KPI Quick-Action Cards (click any card to open that section) */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <button
           type="button"
           onClick={() => openSection('users')}
@@ -346,8 +348,26 @@ export default function AdminPage() {
 
         <button
           type="button"
+          onClick={() => openSection('ai')}
+          className={`text-left border-2 p-4 rounded-2xl shadow-sm transition-all cursor-pointer flex flex-col justify-between ${
+            activeTab === 'ai'
+              ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-500 ring-2 ring-indigo-500/20'
+              : 'bg-gradient-to-br from-indigo-50/70 to-emerald-50/50 dark:from-indigo-950/30 dark:to-emerald-950/20 border-indigo-200 dark:border-indigo-800/70 hover:border-indigo-400'
+          }`}
+        >
+          <div className="text-xs font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4" />
+            <span>Admin AI</span>
+          </div>
+          <div className="text-[11px] text-indigo-700/80 dark:text-indigo-300/80 mt-2">
+            Trips, growth &amp; insights
+          </div>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setShowAddModal(true)}
-          className="col-span-2 lg:col-span-1 text-left bg-emerald-50 dark:bg-emerald-950/30 border-2 border-dashed border-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 p-4 rounded-2xl shadow-sm transition-all cursor-pointer flex flex-col justify-between"
+          className="text-left bg-emerald-50 dark:bg-emerald-950/30 border-2 border-dashed border-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/50 p-4 rounded-2xl shadow-sm transition-all cursor-pointer flex flex-col justify-between"
         >
           <div className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
             <Plus className="w-4 h-4" />
@@ -407,6 +427,18 @@ export default function AdminPage() {
         >
           <MessageSquareHeart className="w-3.5 h-3.5" />
           <span>Feedback ({feedbacks.length})</span>
+        </button>
+
+        <button
+          onClick={() => openSection('ai')}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+            activeTab === 'ai'
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'text-indigo-700 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-950/50'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Admin AI</span>
         </button>
       </div>
 
@@ -719,6 +751,9 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+
+      {/* TAB 4: Admin AI Copilot */}
+      {activeTab === 'ai' && <AdminAICopilot />}
 
       {/* Modal: Add Destination */}
       {showAddModal && (
