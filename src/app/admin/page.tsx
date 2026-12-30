@@ -24,12 +24,13 @@ export default function AdminPage() {
   const { user: currentUser, loading: authLoading, isAdmin } = useAuth();
   const { t } = useLanguage();
 
-  const [activeTab, setActiveTab] = useState<'destinations' | 'reviews' | 'feedback' | 'users'>('destinations');
+  const [activeTab, setActiveTab] = useState<'destinations' | 'reviews' | 'feedback' | 'users'>('users');
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [memberSearch, setMemberSearch] = useState('');
   const [refreshingUsers, setRefreshingUsers] = useState(false);
 
   const handleRefreshUsers = async () => {
@@ -67,8 +68,8 @@ export default function AdminPage() {
           fetch('/api/destinations'),
           fetch('/api/districts'),
           fetch('/api/reviews'),
-          fetch('/api/feedback?includeAll=true'),
-          fetch('/api/admin/users')
+          fetch('/api/feedback?includeAll=true', { cache: 'no-store' }),
+          fetch('/api/admin/users', { cache: 'no-store' })
         ]);
 
         const destData = await destRes.json();
@@ -267,19 +268,35 @@ export default function AdminPage() {
             {reviews.length}
           </div>
         </div>
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 rounded-2xl shadow-sm">
+        <button
+          type="button"
+          onClick={() => setActiveTab('users')}
+          className="text-left bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-purple-400 p-4 rounded-2xl shadow-sm transition-colors"
+        >
           <div className="text-xs text-zinc-500">Registered Members</div>
           <div className="text-2xl font-black text-purple-500 mt-1">
             {users.length}
           </div>
           <div className="text-[10px] text-zinc-400 mt-0.5">
-            {users.filter(u => Boolean(u.last_login_at)).length} signed in
+            {users.filter(u => Boolean(u.last_login_at)).length} signed in • View all
           </div>
-        </div>
+        </button>
       </div>
 
       {/* Admin Tabs */}
       <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2 overflow-x-auto">
+        <button
+          onClick={() => setActiveTab('users')}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+            activeTab === 'users'
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+          }`}
+        >
+          <Users className="w-3.5 h-3.5" />
+          <span>Members ({users.length})</span>
+        </button>
+
         <button
           onClick={() => setActiveTab('destinations')}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
@@ -314,18 +331,6 @@ export default function AdminPage() {
         >
           <MessageSquareHeart className="w-3.5 h-3.5" />
           <span>Traveler Feedback ({feedbacks.length})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('users')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-            activeTab === 'users'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-          }`}
-        >
-          <Users className="w-3.5 h-3.5" />
-          <span>{t('manage_users')} ({users.length})</span>
         </button>
       </div>
 
@@ -535,24 +540,33 @@ export default function AdminPage() {
       {/* TAB 3: Members / Followers */}
       {activeTab === 'users' && (
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-sm">
-          <div className="p-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
+          <div className="p-4 border-b border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                Registered Members &amp; Followers
+                Registered Members &amp; Followers ({users.length})
               </h3>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 Everyone who registers becomes a Member; last login updates automatically each time they sign in.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleRefreshUsers}
-              disabled={refreshingUsers}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 shrink-0"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshingUsers ? 'animate-spin' : ''}`} />
-              <span>Refresh</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={memberSearch}
+                onChange={(e) => setMemberSearch(e.target.value)}
+                placeholder="Search name or email..."
+                className="px-3 py-1.5 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 w-44 sm:w-52"
+              />
+              <button
+                type="button"
+                onClick={handleRefreshUsers}
+                disabled={refreshingUsers}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 shrink-0"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshingUsers ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -568,7 +582,16 @@ export default function AdminPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                {users.map((u) => {
+                {users
+                  .filter((u) => {
+                    const q = memberSearch.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      (u.name || '').toLowerCase().includes(q) ||
+                      (u.email || '').toLowerCase().includes(q)
+                    );
+                  })
+                  .map((u) => {
                   const isSelf = currentUser && Number(u.user_id) === Number(currentUser.user_id);
                   return (
                     <tr key={u.user_id}>
