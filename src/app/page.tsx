@@ -343,29 +343,41 @@ export default function HomePage() {
 
         {/* Quick Highlights Counters */}
         <div className="max-w-4xl mx-auto mt-14 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-          <div className="bg-white/5 border border-white/10 backdrop-blur-sm p-4 rounded-2xl">
-            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400">64</div>
-            <div className="text-xs text-zinc-300 mt-1">{isBn ? 'জেলায় কভারেজ' : 'Districts Covered'}</div>
-          </div>
-          <div className="bg-white/5 border border-white/10 backdrop-blur-sm p-4 rounded-2xl">
-            <div className="text-2xl sm:text-3xl font-extrabold text-teal-300">{destinations.length || 25}</div>
-            <div className="text-xs text-zinc-300 mt-1">{isBn ? 'প্রস্তুত দর্শনীয় স্থান' : 'Curated Destinations'}</div>
-          </div>
-          <div className="bg-white/5 border border-white/10 backdrop-blur-sm p-4 rounded-2xl">
-            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400">Live</div>
-            <div className="text-xs text-zinc-300 mt-1">{isBn ? 'আবহাওয়া ও ম্যাপ' : 'Weather & OpenStreetMap'}</div>
-          </div>
-          <div className="bg-white/5 border border-white/10 backdrop-blur-sm p-4 rounded-2xl">
-            <div className="text-2xl sm:text-3xl font-extrabold text-cyan-300">BDT / $</div>
-            <div className="text-xs text-zinc-300 mt-1">{isBn ? 'রিয়েল-টাইম বাজেট' : 'Dynamic Budget Split'}</div>
-          </div>
+          <Link
+            href="/districts"
+            className="group bg-white/5 hover:bg-white/10 border border-white/10 hover:border-emerald-400/50 backdrop-blur-sm p-4 rounded-2xl transition-all hover:-translate-y-0.5 cursor-pointer block"
+          >
+            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 group-hover:scale-105 transition-transform">64</div>
+            <div className="text-xs text-zinc-300 group-hover:text-white mt-1 transition-colors">{isBn ? 'জেলায় কভারেজ' : 'Districts Covered'}</div>
+          </Link>
+          <Link
+            href="/destinations"
+            className="group bg-white/5 hover:bg-white/10 border border-white/10 hover:border-teal-300/50 backdrop-blur-sm p-4 rounded-2xl transition-all hover:-translate-y-0.5 cursor-pointer block"
+          >
+            <div className="text-2xl sm:text-3xl font-extrabold text-teal-300 group-hover:scale-105 transition-transform">{destinations.length || 54}</div>
+            <div className="text-xs text-zinc-300 group-hover:text-white mt-1 transition-colors">{isBn ? 'প্রস্তুত দর্শনীয় স্থান' : 'Curated Destinations'}</div>
+          </Link>
+          <a
+            href="#live-weather"
+            className="group bg-white/5 hover:bg-white/10 border border-white/10 hover:border-amber-400/50 backdrop-blur-sm p-4 rounded-2xl transition-all hover:-translate-y-0.5 cursor-pointer block"
+          >
+            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 group-hover:scale-105 transition-transform">Live</div>
+            <div className="text-xs text-zinc-300 group-hover:text-white mt-1 transition-colors">{isBn ? 'আবহাওয়া ও ম্যাপ' : 'Weather & OpenStreetMap'}</div>
+          </a>
+          <Link
+            href="/trip-planner"
+            className="group bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-300/50 backdrop-blur-sm p-4 rounded-2xl transition-all hover:-translate-y-0.5 cursor-pointer block"
+          >
+            <div className="text-2xl sm:text-3xl font-extrabold text-cyan-300 group-hover:scale-105 transition-transform">৳ BDT</div>
+            <div className="text-xs text-zinc-300 group-hover:text-white mt-1 transition-colors">{isBn ? 'রিয়েল-টাইম বাজেট' : 'Dynamic Budget Split'}</div>
+          </Link>
         </div>
       </section>
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Live Location & Local Weather + Nearby Spots */}
-        <section className="bg-white dark:bg-zinc-900 border border-sky-500/20 rounded-3xl p-6 shadow-md space-y-5">
+        <section id="live-weather" className="scroll-mt-24 bg-white dark:bg-zinc-900 border border-sky-500/20 rounded-3xl p-6 shadow-md space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
@@ -694,7 +706,7 @@ export default function HomePage() {
         </section>
 
         {/* Interactive Map of Bangladesh Section */}
-        <section className="space-y-4">
+        <section id="live-map" className="scroll-mt-24 space-y-4">
           <InteractiveMap destinations={destinations} />
         </section>
 
