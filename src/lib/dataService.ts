@@ -92,14 +92,16 @@ export async function ensureDataSeeded() {
           }
         }
       );
-      await DestinationModel.updateOne(
-        { destination_id: 128 },
-        {
-          $set: {
-            image: '/images/dhakeshwari-national-temple.jpg'
-          }
+      // Sync unique authentic local images (/images/*) for all seeded destinations
+      const imageBulkOps = INITIAL_DESTINATIONS.filter((d) => d.image.startsWith('/images/')).map((d) => ({
+        updateOne: {
+          filter: { destination_id: d.destination_id, image: { $ne: d.image } },
+          update: { $set: { image: d.image } }
         }
-      );
+      }));
+      if (imageBulkOps.length > 0) {
+        await DestinationModel.bulkWrite(imageBulkOps, { ordered: false });
+      }
     }
 
     const userCount = await UserModel.countDocuments();
