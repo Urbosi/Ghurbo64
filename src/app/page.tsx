@@ -368,7 +368,7 @@ export default function HomePage() {
             href="/trip-planner"
             className="group bg-white/5 hover:bg-white/10 border border-white/10 hover:border-cyan-300/50 backdrop-blur-sm p-4 rounded-2xl transition-all hover:-translate-y-0.5 cursor-pointer block"
           >
-            <div className="text-2xl sm:text-3xl font-extrabold text-cyan-300 group-hover:scale-105 transition-transform">৳ BDT</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-cyan-300 group-hover:scale-105 transition-transform">{isBn ? 'স্মার্ট' : 'Smart'}</div>
             <div className="text-xs text-zinc-300 group-hover:text-white mt-1 transition-colors">{isBn ? 'রিয়েল-টাইম বাজেট' : 'Dynamic Budget Split'}</div>
           </Link>
         </div>
