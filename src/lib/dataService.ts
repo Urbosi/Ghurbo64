@@ -92,6 +92,14 @@ export async function ensureDataSeeded() {
           }
         }
       );
+      await DestinationModel.updateOne(
+        { destination_id: 128 },
+        {
+          $set: {
+            image: '/images/dhakeshwari-national-temple.jpg'
+          }
+        }
+      );
     }
 
     const userCount = await UserModel.countDocuments();

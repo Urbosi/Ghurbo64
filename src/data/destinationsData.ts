@@ -713,7 +713,7 @@ export const INITIAL_DESTINATIONS: Destination[] = [
     description: "Built in the 12th century by King Ballal Sena of the Sena dynasty, Dhakeshwari is the national temple of Bangladesh and the spiritual heart of Old Dhaka. It hosts grand Durga Puja celebrations and centuries-old architectural shrines.",
     description_bn: "দ্বাদশ শতাব্দীতে সেন বংশের রাজা বল্লাল সেন নির্মিত ঢাকেশ্বরী মন্দির বাংলাদেশের জাতীয় মন্দির এবং পুরান ঢাকার অন্যতম প্রাচীন পবিত্র তীর্থস্থান।",
     location: "Dhakeshwari Road, Bakshibazar, Old Dhaka",
-    image: "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/dhakeshwari-national-temple.jpg",
     lat: 23.7227,
     lng: 90.3901,
     avg_rating: 4.7,
