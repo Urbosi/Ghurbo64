@@ -66,6 +66,32 @@ export async function ensureDataSeeded() {
     if (destinationCount === 0) {
       await DestinationModel.insertMany(INITIAL_DESTINATIONS);
       console.log('Seeded initial destinations into MongoDB.');
+    } else {
+      // Idempotently ensure new Religious destinations (126+) exist and Kantajir Mandir (115) is categorized as Religious
+      const existingIds = new Set(
+        (await DestinationModel.find({}, { destination_id: 1 }).lean()).map((d: any) => Number(d.destination_id))
+      );
+      const missingNew = INITIAL_DESTINATIONS.filter(
+        (d) => d.destination_id >= 126 && !existingIds.has(Number(d.destination_id))
+      );
+      if (missingNew.length > 0) {
+        try {
+          await DestinationModel.insertMany(missingNew, { ordered: false });
+          console.log(`Added ${missingNew.length} new religious destinations into MongoDB.`);
+        } catch {
+          // Ignore duplicate key races across concurrent cold-start requests
+        }
+      }
+      await DestinationModel.updateOne(
+        { destination_id: 115 },
+        {
+          $set: {
+            category: 'Religious',
+            destination_name: 'Kantajew Terracotta Temple (Kantajir Mandir)',
+            destination_name_bn: 'কান্তজিউ মন্দির (কান্তজীর মন্দির)'
+          }
+        }
+      );
     }
 
     const userCount = await UserModel.countDocuments();
