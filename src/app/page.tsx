@@ -41,7 +41,7 @@ const CATEGORIES = [
   { key: 'Natural', labelEn: 'Nature & Haor', labelBn: 'প্রকৃতি ও হাওর', icon: Camera },
   { key: 'Historical', labelEn: 'Historical Heritage', labelBn: 'ঐতিহাসিক নিদর্শন', icon: Landmark },
   { key: 'Cultural', labelEn: 'Cultural & Markets', labelBn: 'সাংস্কৃতিক ও ঐতিহ্য', icon: Compass },
-  { key: 'Adventure', labelEn: 'Adventure & Safari', labelBn: 'অ্যাডভেঞ্চার', icon: Compass },
+  { key: 'Adventure', labelEn: 'Adventure & Safari', labelBn: 'অ্যাডভেঞ্চার ও সাফারি', icon: Compass },
   { key: 'Religious', labelEn: 'Religious', labelBn: 'ধর্মীয় ও আধ্যাত্মিক', icon: Landmark }
 ];
 

@@ -232,7 +232,7 @@ function DestinationsContent() {
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat === 'All' ? 'All Categories' : cat}
+                  {cat === 'All' ? 'All Categories' : cat === 'Adventure' ? 'Adventure & Safari' : cat}
                 </option>
               ))}
             </select>

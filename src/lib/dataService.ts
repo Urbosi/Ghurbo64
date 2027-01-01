@@ -67,7 +67,7 @@ export async function ensureDataSeeded() {
       await DestinationModel.insertMany(INITIAL_DESTINATIONS);
       console.log('Seeded initial destinations into MongoDB.');
     } else {
-      // Idempotently ensure new Religious destinations (126+) exist and Kantajir Mandir (115) is categorized as Religious
+      // Idempotently ensure new Religious and Adventure & Safari destinations (126+) exist and Kantajir Mandir (115) is categorized as Religious
       const existingIds = new Set(
         (await DestinationModel.find({}, { destination_id: 1 }).lean()).map((d: any) => Number(d.destination_id))
       );
@@ -77,7 +77,7 @@ export async function ensureDataSeeded() {
       if (missingNew.length > 0) {
         try {
           await DestinationModel.insertMany(missingNew, { ordered: false });
-          console.log(`Added ${missingNew.length} new religious destinations into MongoDB.`);
+          console.log(`Added ${missingNew.length} new destinations into MongoDB.`);
         } catch {
           // Ignore duplicate key races across concurrent cold-start requests
         }
