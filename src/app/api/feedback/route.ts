@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     const name = user ? user.name : String(traveler_name || '').trim();
     const trip = String(trip_name || '').trim();
     const text = String(comment || '').trim();
-    const numRating = Number(rating);
+    const numRating = Math.round(Number(rating));
 
     if (!name || !trip || !text || !numRating) {
       return NextResponse.json(
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(
-      { feedback: newFeedback, message: 'Thank you! Your feedback is now live for everyone.' },
+      { feedback: newFeedback, message: `Thank you! Your ${numRating}★ feedback is now live publicly.` },
       { status: 201 }
     );
   } catch (error) {

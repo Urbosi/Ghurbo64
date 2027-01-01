@@ -62,7 +62,8 @@ export default function DestinationDetailsPage() {
   const [comfortMultiplier, setComfortMultiplier] = useState<number>(1);
 
   // Review form states
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
+  const [reviewError, setReviewError] = useState('');
   const [comment, setComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
   const [reviewSuccess, setReviewSuccess] = useState(false);
@@ -114,6 +115,11 @@ export default function DestinationDetailsPage() {
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setReviewError('');
+    if (rating < 1 || rating > 5) {
+      setReviewError(isBn ? 'অনুগ্রহ করে ১ থেকে ৫ স্টার রেটিং নির্বাচন করুন।' : 'Please select a star rating (1–5 stars) before posting.');
+      return;
+    }
     if (!comment.trim()) return;
 
     setSubmittingReview(true);
@@ -132,6 +138,7 @@ export default function DestinationDetailsPage() {
       if (res.ok && data.review) {
         setReviews([data.review, ...reviews]);
         setComment('');
+        setRating(0);
         setReviewSuccess(true);
         setTimeout(() => setReviewSuccess(false), 4000);
       }
@@ -477,20 +484,30 @@ export default function DestinationDetailsPage() {
             </div>
           )}
 
-          <div className="flex items-center gap-2">
+          {reviewError && (
+            <div className="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-500/30 text-rose-700 dark:text-rose-300 rounded-xl text-xs font-semibold">
+              {reviewError}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-zinc-500">{t('rating')}:</span>
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   type="button"
                   key={star}
-                  onClick={() => setRating(star)}
+                  onClick={() => { setRating(star); setReviewError(''); }}
+                  aria-label={`Rate ${star} star`}
                   className="p-1 text-amber-400 hover:scale-110 transition-transform"
                 >
                   <Star className={`w-5 h-5 ${star <= rating ? 'fill-amber-400' : 'text-zinc-300 dark:text-zinc-600'}`} />
                 </button>
               ))}
             </div>
+            <span className={`text-xs font-semibold ${rating > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-400'}`}>
+              {rating > 0 ? `${rating}★` : (isBn ? 'স্টার বাছুন (১–৫)' : 'Tap to rate (1–5)')}
+            </span>
           </div>
 
           <textarea

@@ -40,7 +40,7 @@ export default function FeedbackPage() {
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState('');
-  const [ratingFilter, setRatingFilter] = useState<'all' | '5' | '4' | '3'>('all');
+  const [ratingFilter, setRatingFilter] = useState<'all' | '5' | '4' | '3' | '2' | '1'>('all');
   const [typeFilter, setTypeFilter] = useState<'All' | 'Solo' | 'Couple' | 'Family' | 'Friends'>('All');
   const [sortBy, setSortBy] = useState<'newest' | 'highest' | 'helpful'>('newest');
   const [likedIds, setLikedIds] = useState<number[]>([]);
@@ -74,6 +74,10 @@ export default function FeedbackPage() {
 
   const handleNewFeedback = (newFb: Feedback) => {
     setFeedbacks(prev => [newFb, ...prev]);
+    const starKey = String(Math.round(newFb.rating)) as '5' | '4' | '3' | '2' | '1';
+    if (ratingFilter !== 'all' && ratingFilter !== starKey) {
+      setRatingFilter(starKey);
+    }
     setStats(prev => {
       const total = prev.total + 1;
       const newBreakdown = { ...prev.breakdown };
@@ -121,9 +125,7 @@ export default function FeedbackPage() {
   const filteredFeedbacks = useMemo(() => {
     return feedbacks
       .filter((fb) => {
-        if (ratingFilter === '5' && fb.rating !== 5) return false;
-        if (ratingFilter === '4' && fb.rating !== 4) return false;
-        if (ratingFilter === '3' && fb.rating > 3) return false;
+        if (ratingFilter !== 'all' && Math.round(fb.rating) !== Number(ratingFilter)) return false;
         if (typeFilter !== 'All' && fb.trip_type !== typeFilter) return false;
         if (search.trim()) {
           const q = search.toLowerCase();
@@ -203,17 +205,27 @@ export default function FeedbackPage() {
               {[5, 4, 3, 2, 1].map((stars) => {
                 const count = stats.breakdown[stars] || 0;
                 const pct = stats.total > 0 ? Math.round((count / stats.total) * 100) : 0;
+                const starKey = String(stars) as '5' | '4' | '3' | '2' | '1';
+                const active = ratingFilter === starKey;
                 return (
-                  <div key={stars} className="flex items-center gap-2 text-[11px]">
-                    <span className="w-5 text-zinc-300 font-semibold">{stars}★</span>
+                  <button
+                    key={stars}
+                    type="button"
+                    onClick={() => setRatingFilter(active ? 'all' : starKey)}
+                    className={`w-full flex items-center gap-2 text-[11px] rounded-lg px-1.5 py-0.5 transition-colors ${
+                      active ? 'bg-amber-400/25 ring-1 ring-amber-400/60' : 'hover:bg-white/10'
+                    }`}
+                    title={`Filter ${stars}-star public feedback`}
+                  >
+                    <span className="w-5 text-zinc-200 font-semibold text-left">{stars}★</span>
                     <div className="flex-1 h-2 rounded-full bg-white/15 overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="w-7 text-right text-zinc-300">{count}</span>
-                  </div>
+                    <span className="w-7 text-right text-zinc-200 font-medium">{count}</span>
+                  </button>
                 );
               })}
             </div>
@@ -267,20 +279,23 @@ export default function FeedbackPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
               <div className="flex flex-wrap gap-1.5">
-                {(['all', '5', '4', '3'] as const).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setRatingFilter(r)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
-                      ratingFilter === r
-                        ? 'bg-amber-500 text-white'
-                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
-                    }`}
-                  >
-                    {r === 'all' ? (isBn ? 'সব রেটিং' : 'All Stars') : r === '3' ? '≤3★' : `${r}★`}
-                  </button>
-                ))}
+                {(['all', '5', '4', '3', '2', '1'] as const).map((r) => {
+                  const count = r === 'all' ? stats.total : (stats.breakdown[Number(r)] || 0);
+                  return (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setRatingFilter(r)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                        ratingFilter === r
+                          ? 'bg-amber-500 text-white'
+                          : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+                      }`}
+                    >
+                      {r === 'all' ? (isBn ? `সব (${count})` : `All Stars (${count})`) : `${r}★ (${count})`}
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="flex flex-wrap gap-1.5">
@@ -360,15 +375,20 @@ export default function FeedbackPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-0.5 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-xl border border-amber-200/60 dark:border-amber-800/40">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <Star
-                            key={s}
-                            className={`w-3.5 h-3.5 ${
-                              s <= fb.rating ? 'fill-amber-400 text-amber-400' : 'text-zinc-300 dark:text-zinc-600'
-                            }`}
-                          />
-                        ))}
+                      <div className="flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-xl border border-amber-200/60 dark:border-amber-800/40">
+                        <div className="flex items-center gap-0.5">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <Star
+                              key={s}
+                              className={`w-3.5 h-3.5 ${
+                                s <= fb.rating ? 'fill-amber-400 text-amber-400' : 'text-zinc-300 dark:text-zinc-600'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-[11px] font-extrabold text-amber-700 dark:text-amber-300">
+                          {fb.rating}★
+                        </span>
                       </div>
                     </div>
 

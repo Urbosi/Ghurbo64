@@ -40,7 +40,7 @@ export default function FeedbackForm({ destinations = [], onSubmitted, compact =
   const [destinationId, setDestinationId] = useState<string>('');
   const [tripType, setTripType] = useState<'Solo' | 'Couple' | 'Family' | 'Friends'>('Friends');
   const [travelDate, setTravelDate] = useState(new Date().toISOString().split('T')[0]);
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -65,6 +65,15 @@ export default function FeedbackForm({ destinations = [], onSubmitted, compact =
     e.preventDefault();
     setErrorMsg('');
     setSuccessMsg('');
+
+    if (rating < 1 || rating > 5) {
+      setErrorMsg(
+        isBn
+          ? 'অনুগ্রহ করে ১ থেকে ৫-এর মধ্যে একটি স্টার রেটিং নির্বাচন করুন।'
+          : 'Please select a star rating (1 to 5 stars) before posting.'
+      );
+      return;
+    }
 
     if (!travelerName.trim() || !tripName.trim() || !comment.trim()) {
       setErrorMsg(
@@ -95,14 +104,15 @@ export default function FeedbackForm({ destinations = [], onSubmitted, compact =
       if (!res.ok) {
         setErrorMsg(data.error || 'Could not submit feedback.');
       } else {
+        const postedRating = data.feedback?.rating ?? rating;
         setSuccessMsg(
           isBn
-            ? 'ধন্যবাদ! আপনার মতামত এখন সকল ভিজিটর দেখতে পারবেন।'
-            : 'Thank you! Your feedback is now live for everyone to see.'
+            ? `ধন্যবাদ! আপনার ${postedRating}★ মতামত এখন সবার জন্য ${postedRating}-স্টার সেকশনে প্রকাশিত হয়েছে।`
+            : `Thank you! Your ${postedRating}★ feedback is now live publicly under ${postedRating}★.`
         );
         setTripName('');
         setDestinationId('');
-        setRating(5);
+        setRating(0);
         setComment('');
         if (onSubmitted && data.feedback) {
           onSubmitted(data.feedback);
@@ -166,7 +176,7 @@ export default function FeedbackForm({ destinations = [], onSubmitted, compact =
                 key={star}
                 type="button"
                 onMouseEnter={() => setHoverRating(star)}
-                onClick={() => setRating(star)}
+                onClick={() => { setRating(star); setErrorMsg(''); }}
                 className="p-0.5 transition-transform hover:scale-125 focus:outline-none"
                 aria-label={`Rate ${star} star`}
               >
@@ -180,8 +190,10 @@ export default function FeedbackForm({ destinations = [], onSubmitted, compact =
               </button>
             ))}
           </div>
-          <span className="text-xs font-bold text-amber-600 dark:text-amber-400 min-w-[130px]">
-            {isBn ? RATING_LABELS_BN[activeStar] : RATING_LABELS_EN[activeStar]}
+          <span className={`text-xs font-bold min-w-[140px] ${activeStar > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-400'}`}>
+            {activeStar > 0
+              ? `${activeStar}★ — ${isBn ? RATING_LABELS_BN[activeStar] : RATING_LABELS_EN[activeStar]}`
+              : (isBn ? 'স্টার নির্বাচন করুন (১–৫)' : 'Tap to rate (1–5 stars)')}
           </span>
         </div>
       </div>
